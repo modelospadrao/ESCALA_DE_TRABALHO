@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minha Escala - Emanuel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header .date {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .status {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .status-icon {
+            font-size: 4em;
+            margin-bottom: 15px;
+        }
+
+        .status-text {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .status-detail {
+            font-size: 1em;
+            color: #666;
+        }
+
+        .working {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .folga {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .next-shift {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: white;
+        }
+
+        .countdown {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .countdown-title {
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            color: #666;
+        }
+
+        .countdown-timer {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .time-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            min-width: 70px;
+        }
+
+        .time-number {
+            font-size: 2em;
+            font-weight: bold;
+            display: block;
+        }
+
+        .time-label {
+            font-size: 0.8em;
+            opacity: 0.9;
+            text-transform: uppercase;
+        }
+
+        .schedule-week {
+            padding: 15px 0;
+        }
+        
+        .schedule-month {
+            padding: 15px 0;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .calendar-day-header {
+            text-align: center;
+            font-weight: bold;
+            padding: 8px;
+            background: #667eea;
+            color: white;
+            border-radius: 5px;
+            font-size: 0.85em;
+        }
+
+        .calendar-day {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 8px;
+            min-height: 70px;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .calendar-day.today {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            border-color: #fdcb6e;
+            font-weight: bold;
+        }
+
+        .calendar-day.folga {
+            background: linear-gradient(135deg, #55efc4 0%, #00b894 100%);
+            color: white;
+        }
+
+        .calendar-day.other-month {
+            opacity: 0.3;
+        }
+
+        .calendar-day-number {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 5px;
+        }
+
+        .calendar-day.today .calendar-day-number {
+            color: #2d3436;
+        }
+
+        .calendar-day.folga .calendar-day-number {
+            color: white;
+        }
+
+        .calendar-shifts {
+            font-size: 0.7em;
+            margin-top: 5px;
+        }
+
+        .calendar-shifts .shift-tag {
+            font-size: 0.75em;
+            padding: 2px 4px;
+            margin: 2px 0;
+            display: block;
+        }
+
+        .schedule-month {
+            padding: 15px 0;
+        }
+
+        .navigation-controls {
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 0.9em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .nav-btn:active {
+            transform: translateY(0);
+        }
+
+        .today-btn {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            color: #2d3436;
+        }
+
+        .view-toggle-btn {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        .schedule-week {
+            padding: 15px 0;
+        }
+
+        .schedule-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+            color: #667eea;
+        }
+
+        .day-item {
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            border-left: 5px solid #e0e0e0;
+            background: #f8f9fa;
+        }
+
+        .day-item.today {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            font-weight: bold;
+            box-shadow: 0 3px 10px rgba(253, 203, 110, 0.4);
+            border-left-color: #fdcb6e;
+        }
+        
+        .day-item.folga {
+            background: linear-gradient(135deg, #55efc4 0%, #00b894 100%);
+            color: white;
+            border-left-color: #00b894;
+        }
+        
+        .day-item.folga .day-date,
+        .day-item.folga .day-shifts {
+            color: white;
+        }
+
+        .day-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+
+        .day-date {
+            font-weight: bold;
+            color: #2d3436;
+        }
+
+        .day-shifts {
+            font-size: 0.9em;
+            color: #636e72;
+        }
+
+        .shift-tag {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 0.85em;
+            margin-right: 5px;
+            margin-top: 5px;
+            background: #dfe6e9;
+            color: #2d3436;
+        }
+
+        .shift-tag.folga {
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+            font-weight: bold;
+        }
+        
+        .shift-tag.duplo {
+            background: #ff7675;
+            color: white;
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.85em;
+        }
+
+        .legend-color {
+            width: 15px;
+            height: 15px;
+            border-radius: 3px;
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.5em;
+            }
+            
+            .time-box {
+                min-width: 60px;
+                padding: 10px;
+            }
+            
+            .time-number {
+                font-size: 1.5em;
+            }
+            
+            .nav-btn {
+                padding: 8px 10px;
+                font-size: 0.8em;
+            }
+            
+            .nav-buttons {
+                gap: 5px;
+            }
+            
+            .calendar-day {
+                min-height: 60px;
+                padding: 5px;
+                font-size: 0.85em;
+            }
+            
+            .calendar-day-number {
+                font-size: 1em;
+            }
+            
+            .calendar-shifts {
+                font-size: 0.65em;
+            }
+            
+            .calendar-shifts .shift-tag {
+                font-size: 0.7em;
+                padding: 1px 3px;
+            }
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 20px;
+            opacity: 0.8;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏢 Minha Escala</h1>
+            <div class="date" id="currentDate"></div>
+        </div>
+
+        <div class="card">
+            <div class="status" id="statusCard">
+                <div class="status-icon" id="statusIcon">⏰</div>
+                <div class="status-text" id="statusText">Carregando...</div>
+                <div class="status-detail" id="statusDetail"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="countdown" id="countdownCard">
+                <div class="countdown-title" id="countdownTitle">Próximo turno em:</div>
+                <div class="countdown-timer" id="countdownTimer"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="navigation-controls">
+                <div class="nav-buttons">
+                    <button class="nav-btn" onclick="changeDay(-1)" title="Dia anterior">◀ Dia</button>
+                    <button class="nav-btn" id="prevPeriodBtn" onclick="changeWeek(-1)" title="Período anterior">◀◀ Ciclo</button>
+                    <button class="nav-btn today-btn" onclick="goToday()">🏠 HOJE</button>
+                    <button class="nav-btn" id="nextPeriodBtn" onclick="changeWeek(1)" title="Próximo período">Ciclo ▶▶</button>
+                    <button class="nav-btn" onclick="changeDay(1)" title="Próximo dia">Dia ▶</button>
+                </div>
+                <div class="nav-buttons" style="margin-top: 8px;">
+                    <button class="nav-btn view-toggle-btn" onclick="toggleView()">
+                        <span id="viewBtnText">📅 Ver Calendário</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="schedule-week" id="weekView">
+                <div class="schedule-title" id="weekTitle">📅 Ciclo Atual</div>
+                <div id="weekSchedule"></div>
+                
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #ffeaa7;"></div>
+                        <span>Dia Atual</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #55efc4;"></div>
+                        <span>Folga</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #ff7675;"></div>
+                        <span>Turno Duplo</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="schedule-month" id="monthView" style="display: none;">
+                <div class="schedule-title" id="monthTitle">📅 Calendário do Mês</div>
+                <div id="monthSchedule"></div>
+                
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #ffeaa7;"></div>
+                        <span>Dia Atual</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #55efc4;"></div>
+                        <span>Folga</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #ff7675;"></div>
+                        <span>Turno Duplo</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            Escala Equipe D - Emanuel<br>
+            Atualizado automaticamente ✨
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // ESCALA DE TRABALHO - EMANUEL
+        // ==========================================
+        // 
+        // Este código calcula automaticamente sua escala
+        // baseado na data atual do computador
+        //
+        // COMO EDITAR SEU CICLO:
+        // 1. Encontre a seção "CONFIGURAÇÃO DA ESCALA" abaixo
+        // 2. Altere START_DATE para a data do seu primeiro dia trabalhado
+        // 3. Modifique o CYCLE com seus horários de trabalho
+        //
+        // Formato de horário: 0-24 (0 = meia-noite, 12 = meio-dia)
+        // ==========================================
+        
+        // ==========================================
+        // CONFIGURAÇÃO DA ESCALA - EDITE AQUI
+        // ==========================================
+        
+        // Data inicial da escala: 04/11/2025 = Dia 1 (12h-18h)
+        // IMPORTANTE: Use formato YYYY-MM-DD
+        const START_DATE = new Date('2025-11-04T00:00:00');
+        
+        // Ciclo de trabalho: defina seus 3 dias de trabalho + 2 folgas
+        // Para editar: modifique os horários abaixo
+        const CYCLE = [
+            // Dia 1: Tarde
+            { day: 1, shifts: [{ start: 12, end: 18, name: '12:00-18:00', type: 'tarde' }] },
+            
+            // Dia 2: Manhã
+            { day: 2, shifts: [{ start: 6, end: 12, name: '06:00-12:00', type: 'manha' }] },
+            
+            // Dia 3: Turno Duplo (madrugada + noite)
+            { day: 3, shifts: [
+                { start: 0, end: 6, name: '00:00-06:00', type: 'duplo' },
+                { start: 18, end: 24, name: '18:00-00:00', type: 'duplo' }
+            ]},
+            
+            // Dia 4 e 5: Folgas
+            { day: 4, shifts: [], type: 'folga' },
+            { day: 5, shifts: [], type: 'folga' }
+        ];
+        
+        // ==========================================
+
+        const DAYS_OF_WEEK = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+        const MONTHS = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 
+                       'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+
+        // Estado da visualização
+        let currentViewDate = new Date();
+        let isMonthView = false;
+
+        // Formatar horário como XX:XX
+        function formatTime(hour) {
+            if (hour === 24) hour = 0; // Meia-noite
+            return String(hour).padStart(2, '0') + ':00';
+        }
+
+        // Formatar range de horário
+        function formatTimeRange(start, end) {
+            return formatTime(start) + '-' + formatTime(end);
+        }
+
+        function getCycleDay(date) {
+            const diffTime = date - START_DATE;
+            const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+            const cyclePosition = diffDays % 5;
+            return CYCLE[cyclePosition];
+        }
+
+        function formatDate(date) {
+            const day = date.getDate();
+            const month = MONTHS[date.getMonth()];
+            const weekDay = DAYS_OF_WEEK[date.getDay()];
+            return `${weekDay}, ${day} de ${month}`;
+        }
+
+        function isWorkingNow(date, cycleDay) {
+            if (!cycleDay.shifts || cycleDay.shifts.length === 0) return null;
+            
+            const hours = date.getHours();
+            const minutes = date.getMinutes();
+            const currentTime = hours + minutes / 60;
+
+            for (let shift of cycleDay.shifts) {
+                if (currentTime >= shift.start && currentTime < shift.end) {
+                    return shift;
+                }
+            }
+            return null;
+        }
+
+        function getNextShift(date) {
+            let checkDate = new Date(date);
+            let daysChecked = 0;
+            
+            // Procurar próximo turno nos próximos 7 dias
+            while (daysChecked < 7) {
+                const cycleDay = getCycleDay(checkDate);
+                const hours = checkDate.getHours();
+                const minutes = checkDate.getMinutes();
+                const currentTime = hours + minutes / 60;
+
+                if (cycleDay.shifts && cycleDay.shifts.length > 0) {
+                    for (let shift of cycleDay.shifts) {
+                        const shiftDate = new Date(checkDate);
+                        shiftDate.setHours(shift.start, 0, 0, 0);
+                        
+                        if (shiftDate > date) {
+                            return { date: shiftDate, shift: shift };
+                        }
+                    }
+                }
+                
+                checkDate.setDate(checkDate.getDate() + 1);
+                checkDate.setHours(0, 0, 0, 0);
+                daysChecked++;
+            }
+            
+            return null;
+        }
+
+        function updateCountdown(targetDate) {
+            const now = new Date();
+            const diff = targetDate - now;
+
+            if (diff <= 0) {
+                document.getElementById('countdownCard').style.display = 'none';
+                return;
+            }
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            let html = '';
+            if (days > 0) {
+                html += `<div class="time-box"><span class="time-number">${days}</span><span class="time-label">dias</span></div>`;
+            }
+            html += `
+                <div class="time-box"><span class="time-number">${hours}</span><span class="time-label">horas</span></div>
+                <div class="time-box"><span class="time-number">${minutes}</span><span class="time-label">min</span></div>
+                <div class="time-box"><span class="time-number">${seconds}</span><span class="time-label">seg</span></div>
+            `;
+
+            document.getElementById('countdownTimer').innerHTML = html;
+        }
+
+        function updateStatus() {
+            const now = new Date();
+            const cycleDay = getCycleDay(now);
+            
+            document.getElementById('currentDate').textContent = formatDate(now);
+
+            const currentShift = isWorkingNow(now, cycleDay);
+            const statusCard = document.getElementById('statusCard');
+            
+            if (currentShift) {
+                statusCard.className = 'status working';
+                document.getElementById('statusIcon').textContent = '🏢';
+                document.getElementById('statusText').textContent = 'TRABALHANDO AGORA';
+                document.getElementById('statusDetail').textContent = `Turno: ${formatTimeRange(currentShift.start, currentShift.end)}`;
+                
+                // Mostrar quando termina o turno atual
+                const endTime = new Date(now);
+                endTime.setHours(currentShift.end, 0, 0, 0);
+                const timeLeft = Math.floor((endTime - now) / (1000 * 60));
+                
+                document.getElementById('countdownTitle').textContent = 'Turno termina em:';
+                updateCountdown(endTime);
+            } else if (!cycleDay.shifts || cycleDay.shifts.length === 0) {
+                statusCard.className = 'status folga';
+                document.getElementById('statusIcon').textContent = '🏖️';
+                document.getElementById('statusText').textContent = 'FOLGA';
+                document.getElementById('statusDetail').textContent = 'Aproveite seu descanso!';
+                
+                const nextShift = getNextShift(now);
+                if (nextShift) {
+                    const nextDate = nextShift.date;
+                    const dateStr = `${String(nextDate.getDate()).padStart(2, '0')}/${String(nextDate.getMonth() + 1).padStart(2, '0')}`;
+                    const timeStr = formatTimeRange(nextShift.shift.start, nextShift.shift.end);
+                    document.getElementById('countdownTitle').textContent = `Próximo turno: ${dateStr} às ${formatTime(nextShift.shift.start)}`;
+                    updateCountdown(nextShift.date);
+                }
+            } else {
+                statusCard.className = 'status next-shift';
+                document.getElementById('statusIcon').textContent = '⏳';
+                document.getElementById('statusText').textContent = 'DIA DE TRABALHO';
+                
+                const nextShift = getNextShift(now);
+                if (nextShift) {
+                    const nextDate = nextShift.date;
+                    const dateStr = `${String(nextDate.getDate()).padStart(2, '0')}/${String(nextDate.getMonth() + 1).padStart(2, '0')}`;
+                    const timeStr = formatTimeRange(nextShift.shift.start, nextShift.shift.end);
+                    
+                    // Verificar se é hoje
+                    if (nextDate.toDateString() === now.toDateString()) {
+                        document.getElementById('statusDetail').textContent = `Próximo turno: HOJE às ${formatTime(nextShift.shift.start)}`;
+                        document.getElementById('countdownTitle').textContent = `Entra às ${formatTime(nextShift.shift.start)}:`;
+                    } else {
+                        document.getElementById('statusDetail').textContent = `Próximo turno: ${dateStr} às ${formatTime(nextShift.shift.start)}`;
+                        document.getElementById('countdownTitle').textContent = `Próximo turno em:`;
+                    }
+                    updateCountdown(nextShift.date);
+                }
+            }
+        }
+
+        function updateWeekSchedule() {
+            const viewDate = new Date(currentViewDate);
+            let html = '';
+            
+            // Mostrar 5 dias (1 ciclo completo) a partir da data de visualização
+            for (let i = 0; i < 5; i++) {
+                const checkDate = new Date(viewDate);
+                checkDate.setDate(checkDate.getDate() + i);
+                const cycleDay = getCycleDay(checkDate);
+                
+                const today = new Date();
+                const isToday = checkDate.toDateString() === today.toDateString();
+                const isFolga = !cycleDay.shifts || cycleDay.shifts.length === 0;
+                
+                let dayClass = 'day-item';
+                if (isToday) dayClass += ' today';
+                if (isFolga && !isToday) dayClass += ' folga';
+                
+                // Formato brasileiro: DD/MM
+                const dateStr = `${String(checkDate.getDate()).padStart(2, '0')}/${String(checkDate.getMonth() + 1).padStart(2, '0')}`;
+                const weekDay = DAYS_OF_WEEK[checkDate.getDay()];
+                
+                let shiftsHtml = '';
+                
+                if (isFolga) {
+                    shiftsHtml = '<span class="shift-tag folga">FOLGA 🏖️</span>';
+                } else if (cycleDay.shifts.length > 1) {
+                    shiftsHtml = '<span class="shift-tag duplo">TURNO DUPLO ⚠️</span>';
+                    cycleDay.shifts.forEach(shift => {
+                        const timeRange = formatTimeRange(shift.start, shift.end);
+                        shiftsHtml += `<span class="shift-tag">${timeRange}</span>`;
+                    });
+                } else {
+                    const shift = cycleDay.shifts[0];
+                    const timeRange = formatTimeRange(shift.start, shift.end);
+                    shiftsHtml = `<span class="shift-tag">${timeRange}</span>`;
+                }
+                
+                html += `
+                    <div class="${dayClass}">
+                        <div class="day-header">
+                            <span class="day-date">${weekDay} ${isToday ? '(HOJE)' : ''}</span>
+                            <span>${dateStr}</span>
+                        </div>
+                        <div class="day-shifts">${shiftsHtml}</div>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('weekSchedule').innerHTML = html;
+            
+            // Atualizar título com o range de datas
+            const startDate = new Date(viewDate);
+            const endDate = new Date(viewDate);
+            endDate.setDate(endDate.getDate() + 4); // 5 dias = 0 a 4
+            
+            const startStr = `${String(startDate.getDate()).padStart(2, '0')}/${String(startDate.getMonth() + 1).padStart(2, '0')}`;
+            const endStr = `${String(endDate.getDate()).padStart(2, '0')}/${String(endDate.getMonth() + 1).padStart(2, '0')}`;
+            
+            document.getElementById('weekTitle').textContent = `📅 ${startStr} a ${endStr}`;
+        }
+
+        // Funções de navegação
+        function changeDay(days) {
+            currentViewDate.setDate(currentViewDate.getDate() + days);
+            if (isMonthView) {
+                updateMonthSchedule();
+            } else {
+                updateWeekSchedule();
+            }
+        }
+
+        function changeWeek(direction) {
+            if (isMonthView) {
+                // Na visão de mês, mover meses completos
+                currentViewDate.setMonth(currentViewDate.getMonth() + direction);
+                updateMonthSchedule();
+            } else {
+                // Na visão de ciclo, mover 5 dias (1 ciclo completo)
+                currentViewDate.setDate(currentViewDate.getDate() + (direction * 5));
+                updateWeekSchedule();
+            }
+        }
+
+        function goToday() {
+            currentViewDate = new Date();
+            if (isMonthView) {
+                updateMonthSchedule();
+            } else {
+                updateWeekSchedule();
+            }
+        }
+
+        function toggleView() {
+            isMonthView = !isMonthView;
+            
+            if (isMonthView) {
+                document.getElementById('weekView').style.display = 'none';
+                document.getElementById('monthView').style.display = 'block';
+                document.getElementById('viewBtnText').textContent = '📋 Ver Próximos Dias';
+                
+                // Mudar texto dos botões para Mês
+                document.getElementById('prevPeriodBtn').innerHTML = '◀◀ Mês';
+                document.getElementById('nextPeriodBtn').innerHTML = 'Mês ▶▶';
+                document.getElementById('prevPeriodBtn').title = 'Mês anterior';
+                document.getElementById('nextPeriodBtn').title = 'Próximo mês';
+                
+                updateMonthSchedule();
+            } else {
+                document.getElementById('weekView').style.display = 'block';
+                document.getElementById('monthView').style.display = 'none';
+                document.getElementById('viewBtnText').textContent = '📅 Ver Calendário';
+                
+                // Mudar texto dos botões para Ciclo
+                document.getElementById('prevPeriodBtn').innerHTML = '◀◀ Ciclo';
+                document.getElementById('nextPeriodBtn').innerHTML = 'Ciclo ▶▶';
+                document.getElementById('prevPeriodBtn').title = 'Ciclo anterior';
+                document.getElementById('nextPeriodBtn').title = 'Próximo ciclo';
+                
+                updateWeekSchedule();
+            }
+        }
+
+        function updateMonthSchedule() {
+            // Usar a data de visualização (permite navegar entre meses)
+            const viewDate = new Date(currentViewDate);
+            const today = new Date();
+            
+            // Primeiro dia do mês da data de visualização
+            // Usar setDate e resetar hora para evitar problemas de timezone
+            const firstDay = new Date(viewDate.getFullYear(), viewDate.getMonth(), 1, 0, 0, 0, 0);
+            const lastDay = new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 0, 23, 59, 59, 999);
+            const totalDays = lastDay.getDate();
+            
+            const monthName = MONTHS[viewDate.getMonth()];
+            const year = viewDate.getFullYear();
+            document.getElementById('monthTitle').textContent = `📅 ${monthName} ${year}`;
+            
+            // Dia da semana do primeiro dia (0 = domingo, 6 = sábado)
+            const firstDayOfWeek = firstDay.getDay();
+            
+            // Debug (remover depois)
+            console.log('=== DEBUG CALENDÁRIO ===');
+            console.log('Mês/Ano:', monthName, year);
+            console.log('Primeiro dia:', firstDay.toLocaleDateString('pt-BR'), '- Dia da semana:', firstDayOfWeek);
+            console.log('Células vazias a criar:', firstDayOfWeek);
+            
+            // Criar cabeçalho dos dias da semana
+            let html = '<div class="calendar-grid">';
+            
+            // Cabeçalhos
+            const dayHeaders = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+            dayHeaders.forEach(day => {
+                html += `<div class="calendar-day-header">${day}</div>`;
+            });
+            
+            // Células vazias antes do primeiro dia
+            for (let i = 0; i < firstDayOfWeek; i++) {
+                html += '<div class="calendar-day other-month"></div>';
+            }
+            
+            // Dias do mês
+            for (let day = 1; day <= totalDays; day++) {
+                const checkDate = new Date(viewDate.getFullYear(), viewDate.getMonth(), day, 12, 0, 0, 0);
+                const cycleDay = getCycleDay(checkDate);
+                
+                const isToday = checkDate.toDateString() === today.toDateString();
+                const isFolga = !cycleDay.shifts || cycleDay.shifts.length === 0;
+                
+                let dayClass = 'calendar-day';
+                if (isToday) dayClass += ' today';
+                if (isFolga && !isToday) dayClass += ' folga';
+                
+                let shiftsHtml = '';
+                
+                if (isFolga) {
+                    shiftsHtml = '<div class="calendar-shifts"><span class="shift-tag folga">FOLGA</span></div>';
+                } else if (cycleDay.shifts.length > 1) {
+                    shiftsHtml = '<div class="calendar-shifts">';
+                    shiftsHtml += '<span class="shift-tag duplo">DUPLO</span>';
+                    cycleDay.shifts.forEach(shift => {
+                        const timeRange = formatTimeRange(shift.start, shift.end);
+                        shiftsHtml += `<span class="shift-tag">${timeRange}</span>`;
+                    });
+                    shiftsHtml += '</div>';
+                } else {
+                    const shift = cycleDay.shifts[0];
+                    const timeRange = formatTimeRange(shift.start, shift.end);
+                    shiftsHtml = `<div class="calendar-shifts"><span class="shift-tag">${timeRange}</span></div>`;
+                }
+                
+                html += `
+                    <div class="${dayClass}">
+                        <div class="calendar-day-number">${day}${isToday ? ' 📍' : ''}</div>
+                        ${shiftsHtml}
+                    </div>
+                `;
+            }
+            
+            html += '</div>';
+            document.getElementById('monthSchedule').innerHTML = html;
+            
+            console.log('Total de elementos no grid:', firstDayOfWeek + totalDays + 7); // +7 para os cabeçalhos
+            console.log('======================');
+        }
+
+        function init() {
+            updateStatus();
+            updateWeekSchedule();
+            
+            // Atualizar a cada segundo
+            setInterval(() => {
+                updateStatus();
+            }, 1000);
+            
+            // Atualizar schedule a cada minuto
+            setInterval(() => {
+                updateWeekSchedule();
+            }, 60000);
+        }
+
+        // Iniciar quando a página carregar
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
