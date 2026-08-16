@@ -492,8 +492,8 @@
         //
         // COMO EDITAR SEU CICLO:
         // 1. Encontre a seção "CONFIGURAÇÃO DA ESCALA" abaixo
-        // 2. Altere START_DATE para a data do seu primeiro dia trabalhado
-        // 3. Modifique o CYCLE com seus horários de trabalho
+        // 2. Altere START_DATE para a data do seu primeiro dia do ciclo (folga)
+        // 3. Modifique o CYCLE com seus dias de trabalho/folga (padrão 4x2)
         //
         // Formato de horário: 0-24 (0 = meia-noite, 12 = meio-dia)
         // ==========================================
@@ -502,28 +502,30 @@
         // CONFIGURAÇÃO DA ESCALA - EDITE AQUI
         // ==========================================
         
-        // Data inicial da escala: 04/11/2025 = Dia 1 (12h-18h)
+        // Data inicial da escala: 01/08/2026 = Dia 1 (Folga)
         // IMPORTANTE: Use formato YYYY-MM-DD
-        const START_DATE = new Date('2025-11-04T00:00:00');
+        const START_DATE = new Date('2026-08-01T00:00:00');
         
-        // Ciclo de trabalho: defina seus 3 dias de trabalho + 2 folgas
+        // Ciclo de trabalho 4x2: 2 folgas + 4 dias de trabalho (13:00-22:48)
         // Para editar: modifique os horários abaixo
         const CYCLE = [
-            // Dia 1: Tarde
-            { day: 1, shifts: [{ start: 12, end: 18, name: '12:00-18:00', type: 'tarde' }] },
+            // Dia 1: Folga
+            { day: 1, shifts: [], type: 'folga' },
             
-            // Dia 2: Manhã
-            { day: 2, shifts: [{ start: 6, end: 12, name: '06:00-12:00', type: 'manha' }] },
+            // Dia 2: Folga
+            { day: 2, shifts: [], type: 'folga' },
             
-            // Dia 3: Turno Duplo (madrugada + noite)
-            { day: 3, shifts: [
-                { start: 0, end: 6, name: '00:00-06:00', type: 'duplo' },
-                { start: 18, end: 24, name: '18:00-00:00', type: 'duplo' }
-            ]},
+            // Dia 3: Trabalho
+            { day: 3, shifts: [{ start: 13, end: 22.8, name: '13:00-22:48', type: 'trabalho' }] },
             
-            // Dia 4 e 5: Folgas
-            { day: 4, shifts: [], type: 'folga' },
-            { day: 5, shifts: [], type: 'folga' }
+            // Dia 4: Trabalho
+            { day: 4, shifts: [{ start: 13, end: 22.8, name: '13:00-22:48', type: 'trabalho' }] },
+            
+            // Dia 5: Trabalho
+            { day: 5, shifts: [{ start: 13, end: 22.8, name: '13:00-22:48', type: 'trabalho' }] },
+            
+            // Dia 6: Trabalho
+            { day: 6, shifts: [{ start: 13, end: 22.8, name: '13:00-22:48', type: 'trabalho' }] }
         ];
         
         // ==========================================
@@ -536,10 +538,22 @@
         let currentViewDate = new Date();
         let isMonthView = false;
 
-        // Formatar horário como XX:XX
+        // Formatar horário como XX:XX (aceita horas fracionadas, ex: 22.8 = 22:48)
         function formatTime(hour) {
-            if (hour === 24) hour = 0; // Meia-noite
-            return String(hour).padStart(2, '0') + ':00';
+            let h = Math.floor(hour);
+            let m = Math.round((hour - h) * 60);
+            if (m === 60) { m = 0; h += 1; }
+            if (h === 24) h = 0; // Meia-noite
+            return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+        }
+
+        // Aplica um horário fracionado (ex: 22.8) em um objeto Date
+        function setDateHours(date, hour) {
+            let h = Math.floor(hour);
+            let m = Math.round((hour - h) * 60);
+            if (m === 60) { m = 0; h += 1; }
+            date.setHours(h === 24 ? 0 : h, m, 0, 0);
+            return date;
         }
 
         // Formatar range de horário
@@ -550,7 +564,7 @@
         function getCycleDay(date) {
             const diffTime = date - START_DATE;
             const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-            const cyclePosition = diffDays % 5;
+            const cyclePosition = ((diffDays % 6) + 6) % 6;
             return CYCLE[cyclePosition];
         }
 
@@ -590,7 +604,7 @@
                 if (cycleDay.shifts && cycleDay.shifts.length > 0) {
                     for (let shift of cycleDay.shifts) {
                         const shiftDate = new Date(checkDate);
-                        shiftDate.setHours(shift.start, 0, 0, 0);
+                        setDateHours(shiftDate, shift.start);
                         
                         if (shiftDate > date) {
                             return { date: shiftDate, shift: shift };
@@ -650,7 +664,7 @@
                 
                 // Mostrar quando termina o turno atual
                 const endTime = new Date(now);
-                endTime.setHours(currentShift.end, 0, 0, 0);
+                setDateHours(endTime, currentShift.end);
                 const timeLeft = Math.floor((endTime - now) / (1000 * 60));
                 
                 document.getElementById('countdownTitle').textContent = 'Turno termina em:';
@@ -697,8 +711,8 @@
             const viewDate = new Date(currentViewDate);
             let html = '';
             
-            // Mostrar 5 dias (1 ciclo completo) a partir da data de visualização
-            for (let i = 0; i < 5; i++) {
+            // Mostrar 6 dias (1 ciclo completo) a partir da data de visualização
+            for (let i = 0; i < 6; i++) {
                 const checkDate = new Date(viewDate);
                 checkDate.setDate(checkDate.getDate() + i);
                 const cycleDay = getCycleDay(checkDate);
@@ -747,7 +761,7 @@
             // Atualizar título com o range de datas
             const startDate = new Date(viewDate);
             const endDate = new Date(viewDate);
-            endDate.setDate(endDate.getDate() + 4); // 5 dias = 0 a 4
+            endDate.setDate(endDate.getDate() + 5); // 6 dias = 0 a 5
             
             const startStr = `${String(startDate.getDate()).padStart(2, '0')}/${String(startDate.getMonth() + 1).padStart(2, '0')}`;
             const endStr = `${String(endDate.getDate()).padStart(2, '0')}/${String(endDate.getMonth() + 1).padStart(2, '0')}`;
@@ -771,8 +785,8 @@
                 currentViewDate.setMonth(currentViewDate.getMonth() + direction);
                 updateMonthSchedule();
             } else {
-                // Na visão de ciclo, mover 5 dias (1 ciclo completo)
-                currentViewDate.setDate(currentViewDate.getDate() + (direction * 5));
+                // Na visão de ciclo, mover 6 dias (1 ciclo completo)
+                currentViewDate.setDate(currentViewDate.getDate() + (direction * 6));
                 updateWeekSchedule();
             }
         }
