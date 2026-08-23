@@ -19,20 +19,21 @@
             color: #333;
         }
 
+        /* ── LAYOUT PC (landscape / telas largas) ── */
         .container {
-            max-width: 500px;
+            max-width: 1100px;
             margin: 0 auto;
         }
 
         .header {
             text-align: center;
             color: white;
-            margin-bottom: 30px;
+            margin-bottom: 24px;
         }
 
         .header h1 {
             font-size: 2em;
-            margin-bottom: 10px;
+            margin-bottom: 6px;
             text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
         }
 
@@ -41,28 +42,53 @@
             opacity: 0.9;
         }
 
+        /* Grid: calendário (esq) + header/status/countdown (dir) — igual à imagem */
+        .layout-grid {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 28px;
+            align-items: start;
+        }
+
+        .left-col {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .right-col {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        /* Header dentro da col-dir (sem margin-bottom próprio) */
+        .right-col .header {
+            margin-bottom: 0;
+        }
+
         .card {
             background: white;
             border-radius: 20px;
             padding: 25px;
-            margin-bottom: 20px;
             box-shadow: 0 10px 30px rgba(0,0,0,0.3);
         }
 
+        /* ── STATUS ── */
         .status {
             text-align: center;
-            padding: 20px;
+            padding: 10px 0;
         }
 
         .status-icon {
-            font-size: 4em;
-            margin-bottom: 15px;
+            font-size: 3.5em;
+            margin-bottom: 12px;
         }
 
         .status-text {
-            font-size: 1.5em;
+            font-size: 1.4em;
             font-weight: bold;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
         .status-detail {
@@ -85,51 +111,50 @@
             color: white;
         }
 
+        /* ── COUNTDOWN ── */
         .countdown {
             text-align: center;
-            padding: 20px;
+            padding: 10px 0;
         }
 
         .countdown-title {
-            font-size: 1.2em;
-            margin-bottom: 15px;
+            font-size: 1.05em;
+            margin-bottom: 14px;
             color: #666;
         }
 
         .countdown-timer {
             display: flex;
             justify-content: center;
-            gap: 15px;
+            gap: 12px;
             flex-wrap: wrap;
         }
 
         .time-box {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
-            padding: 15px;
-            border-radius: 10px;
-            min-width: 70px;
+            padding: 12px 10px;
+            border-radius: 12px;
+            min-width: 68px;
+            box-shadow: 0 4px 12px rgba(102,126,234,0.35);
         }
 
         .time-number {
-            font-size: 2em;
+            font-size: 1.8em;
             font-weight: bold;
             display: block;
         }
 
         .time-label {
-            font-size: 0.8em;
+            font-size: 0.75em;
             opacity: 0.9;
             text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
 
-        .schedule-week {
-            padding: 15px 0;
-        }
-        
-        .schedule-month {
-            padding: 15px 0;
-        }
+        /* ── CALENDÁRIO ── */
+        .schedule-week  { padding: 15px 0; }
+        .schedule-month { padding: 15px 0; }
 
         .calendar-grid {
             display: grid;
@@ -148,48 +173,42 @@
             font-size: 0.85em;
         }
 
+        /* Todos os dias: fundo branco + borda cinza fina */
         .calendar-day {
-            background: #f8f9fa;
+            background: #ffffff;
             border-radius: 8px;
             padding: 8px;
             min-height: 70px;
-            border: 2px solid transparent;
-            transition: all 0.2s;
+            border: 1px solid #d0d0d0;
+            transition: all 0.15s;
+            cursor: pointer;
         }
 
+        /* Hoje: fundo amarelo + borda amarela */
         .calendar-day.today {
             background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
             border-color: #fdcb6e;
             font-weight: bold;
         }
 
+        /* Folga: fundo branco, só o badge interno é verde */
         .calendar-day.folga {
-            background: linear-gradient(135deg, #55efc4 0%, #00b894 100%);
-            color: white;
+            background: #ffffff;
+            color: #2d3436;
         }
 
-        .calendar-day.other-month {
-            opacity: 0.3;
-        }
+        .calendar-day.other-month { opacity: 0.3; }
 
         .calendar-day-number {
             font-weight: bold;
             font-size: 1.1em;
             margin-bottom: 5px;
-        }
-
-        .calendar-day.today .calendar-day-number {
             color: #2d3436;
         }
 
-        .calendar-day.folga .calendar-day-number {
-            color: white;
-        }
+        .calendar-day.today .calendar-day-number { color: #2d3436; }
 
-        .calendar-shifts {
-            font-size: 0.7em;
-            margin-top: 5px;
-        }
+        .calendar-shifts { font-size: 0.7em; margin-top: 4px; }
 
         .calendar-shifts .shift-tag {
             font-size: 0.75em;
@@ -198,14 +217,44 @@
             display: block;
         }
 
-        .schedule-month {
-            padding: 15px 0;
+        /* Linha superior do dia: número + ícone de nota */
+        .cal-day-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
         }
 
+        .note-dot {
+            font-size: 0.75em;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+
+        /* Badge FOLGA interno — verde */
+        .calendar-day.folga .shift-tag.folga {
+            background: linear-gradient(135deg, #55efc4 0%, #00b894 100%);
+            color: white;
+            font-weight: bold;
+            border-radius: 4px;
+        }
+
+        /* Dia selecionado — borda vermelha fina */
+        .calendar-day.selected {
+            border: 1.5px solid #e74c3c;
+            box-shadow: 0 0 0 2px rgba(231,76,60,0.18);
+            position: relative;
+            z-index: 1;
+        }
+        .day-item.selected {
+            border-left-color: #e74c3c !important;
+            box-shadow: 0 0 0 1.5px #e74c3c, 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        /* ── BOTÕES DE NAVEGAÇÃO — estilo melhorado ── */
         .navigation-controls {
             margin-bottom: 20px;
             padding-bottom: 20px;
-            border-bottom: 2px solid #e0e0e0;
+            border-bottom: 2px solid #ebebeb;
         }
 
         .nav-buttons {
@@ -215,45 +264,80 @@
             flex-wrap: wrap;
         }
 
+        /* Base de todos os botões */
         .nav-btn {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
             border: none;
-            padding: 10px 15px;
-            border-radius: 8px;
-            font-size: 0.9em;
-            font-weight: bold;
+            border-radius: 12px;
+            padding: 10px 18px;
+            font-size: 0.88em;
+            font-weight: 700;
+            font-family: inherit;
+            letter-spacing: 0.3px;
             cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.2);
+            position: relative;
+            overflow: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
         }
 
-        .nav-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        /* Ripple sutil ao hover */
+        .nav-btn::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(255,255,255,0);
+            transition: background 0.2s;
+            border-radius: inherit;
+        }
+        .nav-btn:hover::after  { background: rgba(255,255,255,0.12); }
+        .nav-btn:active::after { background: rgba(0,0,0,0.08); }
+
+        .nav-btn:hover  { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.2); }
+        .nav-btn:active { transform: translateY(1px);  box-shadow: 0 2px 4px rgba(0,0,0,0.15); }
+
+        /* Botões ◀ Dia / Dia ▶ — roxo padrão */
+        .nav-btn {
+            background: linear-gradient(160deg, #7b8ff7 0%, #5a4fcf 100%);
+            color: white;
         }
 
-        .nav-btn:active {
-            transform: translateY(0);
+        /* Botões ◀◀ Mês/Ciclo — azul-arroxeado mais escuro */
+        .nav-btn#prevPeriodBtn,
+        .nav-btn#nextPeriodBtn {
+            background: linear-gradient(160deg, #667eea 0%, #4a5dc7 100%);
+            color: white;
         }
 
+        /* Botão HOJE — amarelo-dourado */
         .today-btn {
-            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
-            color: #2d3436;
+            background: linear-gradient(160deg, #ffe77a 0%, #f5a623 100%) !important;
+            color: #3d2b00 !important;
+            box-shadow: 0 3px 10px rgba(245,166,35,0.35), inset 0 1px 0 rgba(255,255,255,0.3) !important;
         }
+        .today-btn:hover { box-shadow: 0 6px 18px rgba(245,166,35,0.45), inset 0 1px 0 rgba(255,255,255,0.3) !important; }
 
+        /* Botão Ver Calendário / Ver Próximos Dias — verde-água */
         .view-toggle-btn {
-            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            background: linear-gradient(160deg, #5ef5a0 0%, #00c97a 100%) !important;
+            color: #004d28 !important;
+            box-shadow: 0 3px 10px rgba(0,201,122,0.3), inset 0 1px 0 rgba(255,255,255,0.25) !important;
+            padding: 11px 28px !important;
+            border-radius: 14px !important;
+            font-size: 0.92em !important;
         }
+        .view-toggle-btn:hover { box-shadow: 0 6px 18px rgba(0,201,122,0.4), inset 0 1px 0 rgba(255,255,255,0.25) !important; }
 
-        .schedule-week {
-            padding: 15px 0;
-        }
-
+        /* ── SCHEDULE LIST (ciclos) ── */
         .schedule-title {
-            font-size: 1.3em;
+            font-size: 1.25em;
             font-weight: bold;
-            margin-bottom: 15px;
+            margin-bottom: 14px;
             text-align: center;
             color: #667eea;
         }
@@ -269,20 +353,18 @@
         .day-item.today {
             background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
             font-weight: bold;
-            box-shadow: 0 3px 10px rgba(253, 203, 110, 0.4);
+            box-shadow: 0 3px 10px rgba(253,203,110,0.4);
             border-left-color: #fdcb6e;
         }
-        
+
         .day-item.folga {
-            background: linear-gradient(135deg, #55efc4 0%, #00b894 100%);
-            color: white;
+            background: #ffffff;
+            color: #2d3436;
             border-left-color: #00b894;
         }
-        
+
         .day-item.folga .day-date,
-        .day-item.folga .day-shifts {
-            color: white;
-        }
+        .day-item.folga .day-shifts { color: #2d3436; }
 
         .day-header {
             display: flex;
@@ -290,15 +372,8 @@
             margin-bottom: 5px;
         }
 
-        .day-date {
-            font-weight: bold;
-            color: #2d3436;
-        }
-
-        .day-shifts {
-            font-size: 0.9em;
-            color: #636e72;
-        }
+        .day-date   { font-weight: bold; color: #2d3436; }
+        .day-shifts { font-size: 0.9em; color: #636e72; }
 
         .shift-tag {
             display: inline-block;
@@ -311,17 +386,15 @@
             color: #2d3436;
         }
 
+        /* Badge FOLGA interno — verde em qualquer contexto */
         .shift-tag.folga {
-            background: rgba(255, 255, 255, 0.3);
+            background: linear-gradient(135deg, #55efc4 0%, #00b894 100%);
             color: white;
             font-weight: bold;
         }
-        
-        .shift-tag.duplo {
-            background: #ff7675;
-            color: white;
-        }
+        .shift-tag.duplo { background: #ff7675; color: white; }
 
+        /* ── LEGENDA ── */
         .legend {
             display: flex;
             flex-wrap: wrap;
@@ -345,49 +418,6 @@
             border-radius: 3px;
         }
 
-        @media (max-width: 480px) {
-            .header h1 {
-                font-size: 1.5em;
-            }
-            
-            .time-box {
-                min-width: 60px;
-                padding: 10px;
-            }
-            
-            .time-number {
-                font-size: 1.5em;
-            }
-            
-            .nav-btn {
-                padding: 8px 10px;
-                font-size: 0.8em;
-            }
-            
-            .nav-buttons {
-                gap: 5px;
-            }
-            
-            .calendar-day {
-                min-height: 60px;
-                padding: 5px;
-                font-size: 0.85em;
-            }
-            
-            .calendar-day-number {
-                font-size: 1em;
-            }
-            
-            .calendar-shifts {
-                font-size: 0.65em;
-            }
-            
-            .calendar-shifts .shift-tag {
-                font-size: 0.7em;
-                padding: 1px 3px;
-            }
-        }
-
         .footer {
             text-align: center;
             color: white;
@@ -395,90 +425,433 @@
             opacity: 0.8;
             font-size: 0.9em;
         }
+
+        /* ── STICKY NOTE ── */
+        .sticky-note-panel {
+            background: #fffde7;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25), inset 0 -3px 0 rgba(0,0,0,0.06);
+            overflow: hidden;
+            border-top: 5px solid #fdd835;
+        }
+
+        .sticky-note-header {
+            background: #fdd835;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .sticky-note-header span {
+            font-weight: 700;
+            font-size: 0.88em;
+            color: #5a4200;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .sticky-note-clear {
+            background: rgba(0,0,0,0.12);
+            border: none;
+            border-radius: 6px;
+            padding: 3px 8px;
+            font-size: 0.78em;
+            font-weight: 700;
+            color: #5a4200;
+            cursor: pointer;
+            transition: background 0.15s;
+            flex-shrink: 0;
+        }
+        .sticky-note-clear:hover { background: rgba(0,0,0,0.22); }
+
+        .sticky-note-body {
+            padding: 12px 14px 14px;
+            background-image: repeating-linear-gradient(
+                transparent,
+                transparent 27px,
+                rgba(180,150,0,0.15) 27px,
+                rgba(180,150,0,0.15) 28px
+            );
+            background-position: 0 14px;
+        }
+
+        .sticky-textarea {
+            width: 100%;
+            min-height: 90px;
+            background: transparent;
+            border: none;
+            resize: vertical;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 0.92em;
+            color: #3d2b00;
+            line-height: 1.6;
+            outline: none;
+            padding: 0;
+        }
+        .sticky-textarea::placeholder { color: #b8a060; opacity: 1; }
+
+        /* Botão Escala — laranja */
+        .escala-btn {
+            background: linear-gradient(160deg, #fd9644 0%, #e67e22 100%) !important;
+            color: white !important;
+            box-shadow: 0 3px 10px rgba(230,126,34,0.35), inset 0 1px 0 rgba(255,255,255,0.2) !important;
+        }
+        .escala-btn:hover { box-shadow: 0 6px 18px rgba(230,126,34,0.45) !important; }
+
+        /* ══ MODAL ══ */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.55);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-overlay.open { display: flex; }
+
+        .modal-box {
+            background: #fff;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 480px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 22px 14px;
+            border-bottom: 1px solid #eee;
+            font-size: 1.1em;
+            font-weight: 700;
+            color: #333;
+            position: sticky;
+            top: 0;
+            background: #fff;
+            border-radius: 20px 20px 0 0;
+            z-index: 1;
+        }
+        .modal-close {
+            background: #f0f0f0; border: none; border-radius: 8px;
+            width: 32px; height: 32px; font-size: 1em; cursor: pointer;
+            color: #555; transition: background 0.15s;
+        }
+        .modal-close:hover { background: #e0e0e0; }
+
+        .modal-body { padding: 18px 22px; display: flex; flex-direction: column; gap: 20px; }
+        .modal-section { display: flex; flex-direction: column; gap: 8px; }
+        .modal-label { font-size: 0.78em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: #888; }
+
+        .preset-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .preset-btn {
+            border: 2px solid #e0e0e0; border-radius: 12px; background: #fafafa;
+            padding: 10px 6px; cursor: pointer; font-weight: 700; font-size: 1em;
+            color: #444; display: flex; flex-direction: column; align-items: center;
+            gap: 3px; transition: all 0.15s; font-family: inherit;
+        }
+        .preset-btn span { font-size: 0.65em; font-weight: 500; color: #888; }
+        .preset-btn:hover { border-color: #667eea; color: #667eea; background: #f0f2ff; }
+        .preset-btn:hover span { color: #667eea; }
+        .preset-btn.active { border-color: #667eea; background: linear-gradient(135deg,#667eea,#764ba2); color: white; }
+        .preset-btn.active span { color: rgba(255,255,255,0.8); }
+        .preset-btn.custom { border-style: dashed; }
+
+        .cycle-order-btns { display: flex; gap: 8px; }
+        .order-btn {
+            flex: 1; border: 2px solid #e0e0e0; border-radius: 10px; background: #fafafa;
+            padding: 9px 10px; font-family: inherit; font-size: 0.88em; font-weight: 600;
+            color: #555; cursor: pointer; transition: all 0.15s;
+        }
+        .order-btn.active { border-color: #667eea; background: #f0f2ff; color: #667eea; }
+
+        .modal-row { display: flex; gap: 12px; }
+        .modal-field { display: flex; flex-direction: column; gap: 5px; flex: 1; }
+        .modal-field label { font-size: 0.8em; color: #666; font-weight: 600; }
+        .modal-input {
+            border: 1.5px solid #ddd; border-radius: 10px; padding: 9px 12px;
+            font-size: 0.92em; font-family: inherit; color: #333; outline: none;
+            transition: border 0.15s; background: #fafafa;
+        }
+        .modal-input:focus { border-color: #667eea; background: #fff; }
+        .modal-input.full-width { width: 100%; }
+        .modal-hint { font-size: 0.78em; color: #888; margin-top: 2px; line-height: 1.4; }
+
+        .cycle-preview { display: flex; gap: 5px; flex-wrap: wrap; }
+        .cycle-pill { padding: 5px 10px; border-radius: 20px; font-size: 0.8em; font-weight: 700; }
+        .cycle-pill.trabalho { background: #dfe6e9; color: #2d3436; }
+        .cycle-pill.folga    { background: linear-gradient(135deg,#55efc4,#00b894); color: white; }
+
+        .modal-footer {
+            padding: 14px 22px 18px; border-top: 1px solid #eee;
+            display: flex; gap: 10px; justify-content: flex-end;
+            position: sticky; bottom: 0; background: #fff;
+            border-radius: 0 0 20px 20px;
+        }
+        .modal-cancel {
+            border: 1.5px solid #ddd; background: #fafafa; border-radius: 10px;
+            padding: 10px 20px; font-family: inherit; font-size: 0.9em;
+            font-weight: 600; color: #666; cursor: pointer; transition: background 0.15s;
+        }
+        .modal-cancel:hover { background: #f0f0f0; }
+        .modal-save {
+            background: linear-gradient(160deg,#667eea,#764ba2); color: white;
+            border: none; border-radius: 10px; padding: 10px 22px;
+            font-family: inherit; font-size: 0.9em; font-weight: 700; cursor: pointer;
+            box-shadow: 0 3px 10px rgba(102,126,234,0.35); transition: box-shadow 0.15s, transform 0.15s;
+        }
+        .modal-save:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(102,126,234,0.45); }
+
+        /* ══════════════════════════════════════════
+           LAYOUT MOBILE (portrait / telas estreitas)
+           ══════════════════════════════════════════ */
+        @media (max-width: 700px) {
+            body { padding: 12px; }
+
+            .layout-grid {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+
+            /* No mobile: header (right-col) sobe antes do calendário (left-col) */
+            .left-col  { order: 2; }
+            .right-col { order: 1; }
+
+            .left-col  { gap: 14px; }
+            .right-col { gap: 14px; }
+
+            .card { padding: 18px 14px; border-radius: 16px; }
+
+            .header h1  { font-size: 1.5em; }
+            .header .date { font-size: 1em; }
+
+            /* Status */
+            .status-icon { font-size: 3em; }
+            .status-text { font-size: 1.25em; }
+
+            /* Countdown */
+            .time-box {
+                min-width: 58px;
+                padding: 10px 8px;
+                border-radius: 10px;
+            }
+            .time-number { font-size: 1.5em; }
+            .time-label  { font-size: 0.7em; }
+
+            /* Botões */
+            .nav-btn {
+                padding: 9px 12px;
+                font-size: 0.82em;
+                border-radius: 10px;
+            }
+            .nav-buttons { gap: 6px; }
+
+            .view-toggle-btn {
+                padding: 10px 22px !important;
+                font-size: 0.88em !important;
+            }
+
+            /* Calendário mensal */
+            .calendar-day {
+                min-height: 58px;
+                padding: 5px 4px;
+                font-size: 0.82em;
+            }
+            .calendar-day-number { font-size: 0.95em; }
+            .calendar-shifts     { font-size: 0.62em; }
+            .calendar-shifts .shift-tag { font-size: 0.68em; padding: 1px 3px; }
+            .calendar-grid { gap: 5px; }
+        }
     </style>
 </head>
 <body>
     <div class="container">
-        <div class="header">
-            <h1>🏢 Minha Escala</h1>
-            <div class="date" id="currentDate"></div>
-        </div>
 
-        <div class="card">
-            <div class="status" id="statusCard">
-                <div class="status-icon" id="statusIcon">⏰</div>
-                <div class="status-text" id="statusText">Carregando...</div>
-                <div class="status-detail" id="statusDetail"></div>
-            </div>
-        </div>
+        <!-- ── LAYOUT GRID: col-esq = calendário | col-dir = header + status + countdown ── -->
+        <div class="layout-grid">
 
-        <div class="card">
-            <div class="countdown" id="countdownCard">
-                <div class="countdown-title" id="countdownTitle">Próximo turno em:</div>
-                <div class="countdown-timer" id="countdownTimer"></div>
-            </div>
-        </div>
+            <!-- COLUNA ESQUERDA: calendário com navegação -->
+            <div class="left-col">
+                <div class="card">
+                    <div class="navigation-controls">
+                        <div class="nav-buttons">
+                            <button class="nav-btn" onclick="changeDay(-1)" title="Dia anterior">◀ Dia</button>
+                            <button class="nav-btn" id="prevPeriodBtn" onclick="changeWeek(-1)" title="Período anterior">◀◀ Ciclo</button>
+                            <button class="nav-btn today-btn" onclick="goToday()">🏠 HOJE</button>
+                            <button class="nav-btn" id="nextPeriodBtn" onclick="changeWeek(1)" title="Próximo período">Ciclo ▶▶</button>
+                            <button class="nav-btn" onclick="changeDay(1)" title="Próximo dia">Dia ▶</button>
+                        </div>
+                        <div class="nav-buttons" style="margin-top: 8px; gap: 8px;">
+                            <button class="nav-btn view-toggle-btn" onclick="toggleView()">
+                                <span id="viewBtnText">📅 Ver Calendário</span>
+                            </button>
+                            <button class="nav-btn escala-btn" onclick="openEscalaModal()" title="Configurar escala">⚙️ Escala</button>
+                        </div>
+                    </div>
 
-        <div class="card">
-            <div class="navigation-controls">
-                <div class="nav-buttons">
-                    <button class="nav-btn" onclick="changeDay(-1)" title="Dia anterior">◀ Dia</button>
-                    <button class="nav-btn" id="prevPeriodBtn" onclick="changeWeek(-1)" title="Período anterior">◀◀ Ciclo</button>
-                    <button class="nav-btn today-btn" onclick="goToday()">🏠 HOJE</button>
-                    <button class="nav-btn" id="nextPeriodBtn" onclick="changeWeek(1)" title="Próximo período">Ciclo ▶▶</button>
-                    <button class="nav-btn" onclick="changeDay(1)" title="Próximo dia">Dia ▶</button>
-                </div>
-                <div class="nav-buttons" style="margin-top: 8px;">
-                    <button class="nav-btn view-toggle-btn" onclick="toggleView()">
-                        <span id="viewBtnText">📅 Ver Calendário</span>
-                    </button>
-                </div>
-            </div>
-            
-            <div class="schedule-week" id="weekView">
-                <div class="schedule-title" id="weekTitle">📅 Ciclo Atual</div>
-                <div id="weekSchedule"></div>
-                
-                <div class="legend">
-                    <div class="legend-item">
-                        <div class="legend-color" style="background: #ffeaa7;"></div>
-                        <span>Dia Atual</span>
+                    <div class="schedule-week" id="weekView">
+                        <div class="schedule-title" id="weekTitle">📅 Ciclo Atual</div>
+                        <div id="weekSchedule"></div>
+                        <div class="legend">
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: #ffeaa7;"></div>
+                                <span>Dia Atual</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: #55efc4;"></div>
+                                <span>Folga</span>
+                            </div>
+                        </div>
                     </div>
-                    <div class="legend-item">
-                        <div class="legend-color" style="background: #55efc4;"></div>
-                        <span>Folga</span>
-                    </div>
-                    <div class="legend-item">
-                        <div class="legend-color" style="background: #ff7675;"></div>
-                        <span>Turno Duplo</span>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="schedule-month" id="monthView" style="display: none;">
-                <div class="schedule-title" id="monthTitle">📅 Calendário do Mês</div>
-                <div id="monthSchedule"></div>
-                
-                <div class="legend">
-                    <div class="legend-item">
-                        <div class="legend-color" style="background: #ffeaa7;"></div>
-                        <span>Dia Atual</span>
-                    </div>
-                    <div class="legend-item">
-                        <div class="legend-color" style="background: #55efc4;"></div>
-                        <span>Folga</span>
-                    </div>
-                    <div class="legend-item">
-                        <div class="legend-color" style="background: #ff7675;"></div>
-                        <span>Turno Duplo</span>
+
+                    <div class="schedule-month" id="monthView" style="display: none;">
+                        <div class="schedule-title" id="monthTitle">📅 Calendário do Mês</div>
+                        <div id="monthSchedule"></div>
+                        <div class="legend">
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: #ffeaa7;"></div>
+                                <span>Dia Atual</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: #55efc4;"></div>
+                                <span>Folga</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </div>
 
-        <div class="footer">
-            Escala Equipe D - Emanuel<br>
-            Atualizado automaticamente ✨
+            </div><!-- /left-col -->
+
+            <!-- COLUNA DIREITA: header + status + countdown + nota -->
+            <div class="right-col">
+                <div class="header">
+                    <h1>🏢 Minha Escala</h1>
+                    <div class="date" id="currentDate"></div>
+                </div>
+
+                <div class="card">
+                    <div class="status" id="statusCard">
+                        <div class="status-icon" id="statusIcon">⏰</div>
+                        <div class="status-text" id="statusText">Carregando...</div>
+                        <div class="status-detail" id="statusDetail"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="countdown" id="countdownCard">
+                        <div class="countdown-title" id="countdownTitle">Próximo turno em:</div>
+                        <div class="countdown-timer" id="countdownTimer"></div>
+                    </div>
+                </div>
+
+                <!-- STICKY NOTE — abaixo do countdown -->
+                <div class="sticky-note-panel" id="stickyPanel">
+                    <div class="sticky-note-header">
+                        <span id="stickyTitle">📝 Nota</span>
+                        <button class="sticky-note-clear" onclick="clearNote()">✕ Limpar</button>
+                    </div>
+                    <div class="sticky-note-body">
+                        <textarea class="sticky-textarea" id="stickyTextarea"
+                            placeholder="Anotação para este dia..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /layout-grid -->
+    </div>
+
+    <!-- ══ MODAL CONFIGURAÇÃO DE ESCALA ══ -->
+    <div class="modal-overlay" id="escalaModal" onclick="closeEscalaModal(event)">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span>⚙️ Configurar Escala</span>
+                <button class="modal-close" onclick="closeEscalaModal()">✕</button>
+            </div>
+            <div class="modal-body">
+
+                <!-- Presets -->
+                <div class="modal-section">
+                    <label class="modal-label">Modo de Escala</label>
+                    <div class="preset-grid">
+                        <button class="preset-btn" data-trabalho="3" data-folga="1" onclick="applyPreset(this)">3×1<span>3 trab / 1 folga</span></button>
+                        <button class="preset-btn" data-trabalho="4" data-folga="2" onclick="applyPreset(this)">4×2<span>4 trab / 2 folga</span></button>
+                        <button class="preset-btn" data-trabalho="5" data-folga="1" onclick="applyPreset(this)">5×1<span>5 trab / 1 folga</span></button>
+                        <button class="preset-btn" data-trabalho="5" data-folga="2" onclick="applyPreset(this)">5×2<span>5 trab / 2 folga</span></button>
+                        <button class="preset-btn" data-trabalho="6" data-folga="2" onclick="applyPreset(this)">6×2<span>6 trab / 2 folga</span></button>
+                        <button class="preset-btn custom" onclick="applyCustom()">✏️ Custom<span>personalizado</span></button>
+                    </div>
+                </div>
+
+                <!-- Personalizado: dias de trabalho e folga -->
+                <div class="modal-section" id="customSection" style="display:none;">
+                    <label class="modal-label">Personalizado</label>
+                    <div class="modal-row">
+                        <div class="modal-field">
+                            <label>Dias de trabalho</label>
+                            <input type="number" id="inputTrabalho" min="1" max="14" value="4" class="modal-input">
+                        </div>
+                        <div class="modal-field">
+                            <label>Dias de folga</label>
+                            <input type="number" id="inputFolga" min="1" max="14" value="2" class="modal-input">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ordem do ciclo -->
+                <div class="modal-section">
+                    <label class="modal-label">Início do ciclo com</label>
+                    <div class="cycle-order-btns">
+                        <button class="order-btn active" id="orderFolgaFirst" onclick="setCycleOrder('folga')">🏖️ Folga primeiro</button>
+                        <button class="order-btn" id="orderTrabalhoFirst" onclick="setCycleOrder('trabalho')">🏢 Trabalho primeiro</button>
+                    </div>
+                </div>
+
+                <!-- Horário do turno -->
+                <div class="modal-section">
+                    <label class="modal-label">Horário do Turno</label>
+                    <div class="modal-row">
+                        <div class="modal-field">
+                            <label>Entrada</label>
+                            <input type="time" id="inputStart" value="13:00" class="modal-input">
+                        </div>
+                        <div class="modal-field">
+                            <label>Saída</label>
+                            <input type="time" id="inputEnd" value="22:48" class="modal-input">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Data de referência -->
+                <div class="modal-section">
+                    <label class="modal-label">Primeiro dia do ciclo (data real)</label>
+                    <input type="date" id="inputStartDate" class="modal-input full-width">
+                    <p class="modal-hint">Este dia deve ser o <strong>1º dia do seu ciclo</strong> (primeiro dia de folga ou de trabalho, conforme escolhido acima).</p>
+                </div>
+
+                <!-- Preview -->
+                <div class="modal-section">
+                    <label class="modal-label">Preview do ciclo</label>
+                    <div class="cycle-preview" id="cyclePreview"></div>
+                </div>
+
+            </div>
+            <div class="modal-footer">
+                <button class="modal-cancel" onclick="closeEscalaModal()">Cancelar</button>
+                <button class="modal-save" onclick="saveEscala()">💾 Salvar Escala</button>
+            </div>
         </div>
     </div>
 
@@ -499,44 +872,223 @@
         // ==========================================
         
         // ==========================================
-        // CONFIGURAÇÃO DA ESCALA - EDITE AQUI
+        // CONFIGURAÇÃO DA ESCALA — carregada do localStorage
         // ==========================================
-        
-        // Data inicial da escala: 01/08/2026 = Dia 1 (Folga)
-        // IMPORTANTE: Use formato YYYY-MM-DD
-        const START_DATE = new Date('2026-08-01T00:00:00');
-        
-        // Ciclo de trabalho 4x2: 2 folgas + 4 dias de trabalho (13:00-22:48)
-        // Para editar: modifique os horários abaixo
-        const CYCLE = [
-            // Dia 1: Folga
-            { day: 1, shifts: [], type: 'folga' },
-            
-            // Dia 2: Folga
-            { day: 2, shifts: [], type: 'folga' },
-            
-            // Dia 3: Trabalho
-            { day: 3, shifts: [{ start: 13, end: 22.8, name: '13:00-22:48', type: 'trabalho' }] },
-            
-            // Dia 4: Trabalho
-            { day: 4, shifts: [{ start: 13, end: 22.8, name: '13:00-22:48', type: 'trabalho' }] },
-            
-            // Dia 5: Trabalho
-            { day: 5, shifts: [{ start: 13, end: 22.8, name: '13:00-22:48', type: 'trabalho' }] },
-            
-            // Dia 6: Trabalho
-            { day: 6, shifts: [{ start: 13, end: 22.8, name: '13:00-22:48', type: 'trabalho' }] }
-        ];
-        
-        // ==========================================
+
+        const ESCALA_DEFAULT = {
+            trabalho: 4,
+            folga: 2,
+            cycleOrder: 'folga',   // 'folga' = folgas primeiro | 'trabalho' = trabalho primeiro
+            startDate: '2026-08-01',
+            startHH: '13',
+            startMM: '00',
+            endHH: '22',
+            endMM: '48'
+        };
+
+        function loadEscalaConfig() {
+            const saved = localStorage.getItem('escala_config');
+            return saved ? Object.assign({}, ESCALA_DEFAULT, JSON.parse(saved)) : Object.assign({}, ESCALA_DEFAULT);
+        }
+
+        function buildCycle(cfg) {
+            const startH = parseInt(cfg.startHH) + parseInt(cfg.startMM) / 60;
+            const endH   = parseInt(cfg.endHH)   + parseInt(cfg.endMM)   / 60;
+            const cycle  = [];
+            if (cfg.cycleOrder === 'folga') {
+                for (let i = 0; i < cfg.folga;    i++) cycle.push({ shifts: [], type: 'folga' });
+                for (let i = 0; i < cfg.trabalho; i++) cycle.push({ shifts: [{ start: startH, end: endH }], type: 'trabalho' });
+            } else {
+                for (let i = 0; i < cfg.trabalho; i++) cycle.push({ shifts: [{ start: startH, end: endH }], type: 'trabalho' });
+                for (let i = 0; i < cfg.folga;    i++) cycle.push({ shifts: [], type: 'folga' });
+            }
+            return cycle;
+        }
+
+        let escalaConfig = loadEscalaConfig();
+        let START_DATE   = new Date(escalaConfig.startDate + 'T00:00:00');
+        let CYCLE        = buildCycle(escalaConfig);
+        const CYCLE_LEN  = () => CYCLE.length;
 
         const DAYS_OF_WEEK = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
-        const MONTHS = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 
+        const MONTHS = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
                        'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 
-        // Estado da visualização
+        // ── MODAL ────────────────────────────────────────────
+        let _cycleOrder = 'folga';
+
+        function openEscalaModal() {
+            const cfg = loadEscalaConfig();
+            _cycleOrder = cfg.cycleOrder;
+
+            // Preencher campos
+            document.getElementById('inputStartDate').value = cfg.startDate;
+            document.getElementById('inputStart').value = `${String(cfg.startHH).padStart(2,'0')}:${String(cfg.startMM).padStart(2,'0')}`;
+            document.getElementById('inputEnd').value   = `${String(cfg.endHH).padStart(2,'0')}:${String(cfg.endMM).padStart(2,'0')}`;
+            document.getElementById('inputTrabalho').value = cfg.trabalho;
+            document.getElementById('inputFolga').value    = cfg.folga;
+
+            // Marcar preset ativo
+            document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+            const match = [...document.querySelectorAll('.preset-btn[data-trabalho]')]
+                .find(b => +b.dataset.trabalho === cfg.trabalho && +b.dataset.folga === cfg.folga);
+            if (match) match.classList.add('active');
+            else document.querySelector('.preset-btn.custom').classList.add('active');
+
+            // Mostrar/ocultar custom
+            document.getElementById('customSection').style.display =
+                match ? 'none' : 'block';
+
+            // Ordem do ciclo
+            setCycleOrder(_cycleOrder, false);
+
+            updateCyclePreview();
+            document.getElementById('escalaModal').classList.add('open');
+        }
+
+        function closeEscalaModal(e) {
+            if (e && e.target !== document.getElementById('escalaModal')) return;
+            document.getElementById('escalaModal').classList.remove('open');
+        }
+
+        function applyPreset(btn) {
+            document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('inputTrabalho').value = btn.dataset.trabalho;
+            document.getElementById('inputFolga').value    = btn.dataset.folga;
+            document.getElementById('customSection').style.display = 'none';
+            updateCyclePreview();
+        }
+
+        function applyCustom() {
+            document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector('.preset-btn.custom').classList.add('active');
+            document.getElementById('customSection').style.display = 'block';
+            updateCyclePreview();
+        }
+
+        function setCycleOrder(order, update = true) {
+            _cycleOrder = order;
+            document.getElementById('orderFolgaFirst').classList.toggle('active', order === 'folga');
+            document.getElementById('orderTrabalhoFirst').classList.toggle('active', order === 'trabalho');
+            if (update) updateCyclePreview();
+        }
+
+        function updateCyclePreview() {
+            const t = parseInt(document.getElementById('inputTrabalho').value) || 0;
+            const f = parseInt(document.getElementById('inputFolga').value)    || 0;
+            let pills = [];
+            const seq = _cycleOrder === 'folga'
+                ? [...Array(f).fill('folga'), ...Array(t).fill('trabalho')]
+                : [...Array(t).fill('trabalho'), ...Array(f).fill('folga')];
+            seq.forEach((type, i) => {
+                const label = type === 'folga' ? '🏖️ F' : `🏢 ${i+1}`;
+                pills.push(`<span class="cycle-pill ${type}">${label}</span>`);
+            });
+            document.getElementById('cyclePreview').innerHTML =
+                pills.join('') + `<span style="font-size:0.78em;color:#aaa;margin-left:4px;align-self:center;">× repetição</span>`;
+        }
+
+        // Listeners de input para atualizar preview ao vivo
+        ['inputTrabalho','inputFolga'].forEach(id => {
+            document.addEventListener('DOMContentLoaded', () => {
+                document.getElementById(id).addEventListener('input', updateCyclePreview);
+            });
+        });
+
+        function saveEscala() {
+            const startParts = document.getElementById('inputStart').value.split(':');
+            const endParts   = document.getElementById('inputEnd').value.split(':');
+            const cfg = {
+                trabalho:   parseInt(document.getElementById('inputTrabalho').value),
+                folga:      parseInt(document.getElementById('inputFolga').value),
+                cycleOrder: _cycleOrder,
+                startDate:  document.getElementById('inputStartDate').value,
+                startHH:    startParts[0],
+                startMM:    startParts[1],
+                endHH:      endParts[0],
+                endMM:      endParts[1]
+            };
+            localStorage.setItem('escala_config', JSON.stringify(cfg));
+            escalaConfig = cfg;
+            START_DATE   = new Date(cfg.startDate + 'T00:00:00');
+            CYCLE        = buildCycle(cfg);
+            document.getElementById('escalaModal').classList.remove('open');
+            // Re-renderiza tudo
+            updateStatus();
+            if (isMonthView) updateMonthSchedule();
+            else updateWeekSchedule();
+        }
+
+        // Estado da visualização — persiste entre sessões
         let currentViewDate = new Date();
-        let isMonthView = false;
+        let isMonthView = localStorage.getItem('escala_isMonthView') === 'true';
+
+        // Dia selecionado (para realce e sticky note)
+        let selectedDateKey = dateKey(new Date()); // "YYYY-MM-DD"
+
+        function dateKey(d) {
+            return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        }
+
+        // ── STICKY NOTE ──────────────────────────────────────
+        function loadNote(key) {
+            const ta = document.getElementById('stickyTextarea');
+            ta.value = localStorage.getItem('nota_' + key) || '';
+            ta._currentKey = key;
+        }
+
+        let _saveTimer = null;
+        function saveNote() {
+            const ta = document.getElementById('stickyTextarea');
+            if (!ta._currentKey) return;
+            if (ta.value.trim()) {
+                localStorage.setItem('nota_' + ta._currentKey, ta.value);
+            } else {
+                localStorage.removeItem('nota_' + ta._currentKey);
+            }
+            // Re-renderiza ícone no calendário com debounce (não interrompe digitação)
+            clearTimeout(_saveTimer);
+            _saveTimer = setTimeout(() => {
+                if (isMonthView) updateMonthSchedule();
+                else updateWeekSchedule();
+            }, 600);
+        }
+
+        function clearNote() {
+            const ta = document.getElementById('stickyTextarea');
+            ta.value = '';
+            if (ta._currentKey) localStorage.removeItem('nota_' + ta._currentKey);
+            if (isMonthView) updateMonthSchedule();
+            else updateWeekSchedule();
+        }
+
+        function updateStickyForDate(d) {
+            const key = dateKey(d);
+            selectedDateKey = key;
+            const label = `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+            document.getElementById('stickyTitle').textContent = `📝 Nota — ${label}`;
+            loadNote(key);
+        }
+
+        // ── REALCE DO DIA SELECIONADO ─────────────────────────
+        function highlightSelected() {
+            // Remove realces anteriores
+            document.querySelectorAll('.calendar-day.selected, .day-item.selected')
+                    .forEach(el => el.classList.remove('selected'));
+
+            // Marca no calendário mensal
+            const monthDays = document.querySelectorAll('#monthSchedule .calendar-day');
+            monthDays.forEach(el => {
+                if (el.dataset.datekey === selectedDateKey) el.classList.add('selected');
+            });
+
+            // Marca na lista de ciclo
+            const weekItems = document.querySelectorAll('#weekSchedule .day-item');
+            weekItems.forEach(el => {
+                if (el.dataset.datekey === selectedDateKey) el.classList.add('selected');
+            });
+        }
 
         // Formatar horário como XX:XX (aceita horas fracionadas, ex: 22.8 = 22:48)
         function formatTime(hour) {
@@ -730,26 +1282,21 @@
                 const weekDay = DAYS_OF_WEEK[checkDate.getDay()];
                 
                 let shiftsHtml = '';
-                
                 if (isFolga) {
                     shiftsHtml = '<span class="shift-tag folga">FOLGA 🏖️</span>';
                 } else if (cycleDay.shifts.length > 1) {
                     shiftsHtml = '<span class="shift-tag duplo">TURNO DUPLO ⚠️</span>';
-                    cycleDay.shifts.forEach(shift => {
-                        const timeRange = formatTimeRange(shift.start, shift.end);
-                        shiftsHtml += `<span class="shift-tag">${timeRange}</span>`;
-                    });
-                } else {
-                    const shift = cycleDay.shifts[0];
-                    const timeRange = formatTimeRange(shift.start, shift.end);
-                    shiftsHtml = `<span class="shift-tag">${timeRange}</span>`;
                 }
-                
+
+                const dk = dateKey(checkDate);
+                const hasNote = !!localStorage.getItem('nota_' + dk);
+                const noteIcon = hasNote ? '<span class="note-dot">📌</span>' : '';
+
                 html += `
-                    <div class="${dayClass}">
+                    <div class="${dayClass}" data-datekey="${dk}" onclick="selectDay(new Date(${checkDate.getFullYear()},${checkDate.getMonth()},${checkDate.getDate()}))">
                         <div class="day-header">
                             <span class="day-date">${weekDay} ${isToday ? '(HOJE)' : ''}</span>
-                            <span>${dateStr}</span>
+                            <span style="display:flex;align-items:center;gap:6px;">${dateStr} ${noteIcon}</span>
                         </div>
                         <div class="day-shifts">${shiftsHtml}</div>
                     </div>
@@ -757,6 +1304,7 @@
             }
             
             document.getElementById('weekSchedule').innerHTML = html;
+            highlightSelected();
             
             // Atualizar título com o range de datas
             const startDate = new Date(viewDate);
@@ -769,9 +1317,23 @@
             document.getElementById('weekTitle').textContent = `📅 ${startStr} a ${endStr}`;
         }
 
+        // Selecionar um dia (clique no calendário ou botão Dia)
+        function selectDay(d) {
+            saveNote(); // salva nota do dia anterior antes de trocar
+            currentViewDate = new Date(d);
+            updateStickyForDate(d);
+            if (isMonthView) {
+                updateMonthSchedule();
+            } else {
+                updateWeekSchedule();
+            }
+        }
+
         // Funções de navegação
         function changeDay(days) {
+            saveNote();
             currentViewDate.setDate(currentViewDate.getDate() + days);
+            updateStickyForDate(new Date(currentViewDate));
             if (isMonthView) {
                 updateMonthSchedule();
             } else {
@@ -792,7 +1354,9 @@
         }
 
         function goToday() {
+            saveNote();
             currentViewDate = new Date();
+            updateStickyForDate(currentViewDate);
             if (isMonthView) {
                 updateMonthSchedule();
             } else {
@@ -802,6 +1366,7 @@
 
         function toggleView() {
             isMonthView = !isMonthView;
+            localStorage.setItem('escala_isMonthView', isMonthView);
             
             if (isMonthView) {
                 document.getElementById('weekView').style.display = 'none';
@@ -879,52 +1444,59 @@
                 let dayClass = 'calendar-day';
                 if (isToday) dayClass += ' today';
                 if (isFolga && !isToday) dayClass += ' folga';
-                
-                let shiftsHtml = '';
-                
-                if (isFolga) {
-                    shiftsHtml = '<div class="calendar-shifts"><span class="shift-tag folga">FOLGA</span></div>';
-                } else if (cycleDay.shifts.length > 1) {
-                    shiftsHtml = '<div class="calendar-shifts">';
-                    shiftsHtml += '<span class="shift-tag duplo">DUPLO</span>';
-                    cycleDay.shifts.forEach(shift => {
-                        const timeRange = formatTimeRange(shift.start, shift.end);
-                        shiftsHtml += `<span class="shift-tag">${timeRange}</span>`;
-                    });
-                    shiftsHtml += '</div>';
-                } else {
-                    const shift = cycleDay.shifts[0];
-                    const timeRange = formatTimeRange(shift.start, shift.end);
-                    shiftsHtml = `<div class="calendar-shifts"><span class="shift-tag">${timeRange}</span></div>`;
-                }
-                
+
+                const dk = dateKey(checkDate);
+                const hasNote = !!localStorage.getItem('nota_' + dk);
+                const noteIcon = hasNote ? '<span class="note-dot">📌</span>' : '';
+
+                const badgeHtml = isFolga
+                    ? '<div class="calendar-shifts"><span class="shift-tag folga">FOLGA</span></div>'
+                    : '';
+
                 html += `
-                    <div class="${dayClass}">
-                        <div class="calendar-day-number">${day}${isToday ? ' 📍' : ''}</div>
-                        ${shiftsHtml}
+                    <div class="${dayClass}" data-datekey="${dk}" onclick="selectDay(new Date(${checkDate.getFullYear()},${checkDate.getMonth()},${day}))">
+                        <div class="cal-day-top">
+                            <span class="calendar-day-number">${day}${isToday ? ' 📍' : ''}</span>
+                            ${noteIcon}
+                        </div>
+                        ${badgeHtml}
                     </div>
                 `;
             }
             
             html += '</div>';
             document.getElementById('monthSchedule').innerHTML = html;
-            
-            console.log('Total de elementos no grid:', firstDayOfWeek + totalDays + 7); // +7 para os cabeçalhos
-            console.log('======================');
+            highlightSelected();
         }
 
         function init() {
             updateStatus();
-            updateWeekSchedule();
-            
+
+            // Sticky note — inicializar com hoje
+            updateStickyForDate(new Date());
+
+            // Auto-save da nota ao digitar
+            document.getElementById('stickyTextarea').addEventListener('input', saveNote);
+
+            // Restaurar modo salvo
+            if (isMonthView) {
+                document.getElementById('weekView').style.display = 'none';
+                document.getElementById('monthView').style.display = 'block';
+                document.getElementById('viewBtnText').textContent = '📋 Ver Próximos Dias';
+                document.getElementById('prevPeriodBtn').innerHTML = '◀◀ Mês';
+                document.getElementById('nextPeriodBtn').innerHTML = 'Mês ▶▶';
+                updateMonthSchedule();
+            } else {
+                updateWeekSchedule();
+            }
+
             // Atualizar a cada segundo
-            setInterval(() => {
-                updateStatus();
-            }, 1000);
-            
+            setInterval(() => { updateStatus(); }, 1000);
+
             // Atualizar schedule a cada minuto
             setInterval(() => {
-                updateWeekSchedule();
+                if (isMonthView) updateMonthSchedule();
+                else updateWeekSchedule();
             }, 60000);
         }
 
