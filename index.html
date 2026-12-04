@@ -1,1507 +1,1545 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Minha Escala - Emanuel</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 20px;
-            color: #333;
-        }
-
-        /* ── LAYOUT PC (landscape / telas largas) ── */
-        .container {
-            max-width: 1100px;
-            margin: 0 auto;
-        }
-
-        .header {
-            text-align: center;
-            color: white;
-            margin-bottom: 24px;
-        }
-
-        .header h1 {
-            font-size: 2em;
-            margin-bottom: 6px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
-        }
-
-        .header .date {
-            font-size: 1.1em;
-            opacity: 0.9;
-        }
-
-        /* Grid: calendário (esq) + header/status/countdown (dir) — igual à imagem */
-        .layout-grid {
-            display: grid;
-            grid-template-columns: 1fr 380px;
-            gap: 28px;
-            align-items: start;
-        }
-
-        .left-col {
-            display: flex;
-            flex-direction: column;
-            gap: 0;
-        }
-
-        .right-col {
-            display: flex;
-            flex-direction: column;
-            gap: 18px;
-        }
-
-        /* Header dentro da col-dir (sem margin-bottom próprio) */
-        .right-col .header {
-            margin-bottom: 0;
-        }
-
-        .card {
-            background: white;
-            border-radius: 20px;
-            padding: 25px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-        }
-
-        /* ── STATUS ── */
-        .status {
-            text-align: center;
-            padding: 10px 0;
-        }
-
-        .status-icon {
-            font-size: 3.5em;
-            margin-bottom: 12px;
-        }
-
-        .status-text {
-            font-size: 1.4em;
-            font-weight: bold;
-            margin-bottom: 8px;
-        }
-
-        .status-detail {
-            font-size: 1em;
-            color: #666;
-        }
-
-        .working {
-            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-            color: white;
-        }
-
-        .folga {
-            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-            color: white;
-        }
-
-        .next-shift {
-            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
-            color: white;
-        }
-
-        /* ── COUNTDOWN ── */
-        .countdown {
-            text-align: center;
-            padding: 10px 0;
-        }
-
-        .countdown-title {
-            font-size: 1.05em;
-            margin-bottom: 14px;
-            color: #666;
-        }
-
-        .countdown-timer {
-            display: flex;
-            justify-content: center;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        .time-box {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 12px 10px;
-            border-radius: 12px;
-            min-width: 68px;
-            box-shadow: 0 4px 12px rgba(102,126,234,0.35);
-        }
-
-        .time-number {
-            font-size: 1.8em;
-            font-weight: bold;
-            display: block;
-        }
-
-        .time-label {
-            font-size: 0.75em;
-            opacity: 0.9;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        /* ── CALENDÁRIO ── */
-        .schedule-week  { padding: 15px 0; }
-        .schedule-month { padding: 15px 0; }
-
-        .calendar-grid {
-            display: grid;
-            grid-template-columns: repeat(7, 1fr);
-            gap: 8px;
-            margin-top: 15px;
-        }
-
-        .calendar-day-header {
-            text-align: center;
-            font-weight: bold;
-            padding: 8px;
-            background: #667eea;
-            color: white;
-            border-radius: 5px;
-            font-size: 0.85em;
-        }
-
-        /* Todos os dias: fundo branco + borda cinza fina */
-        .calendar-day {
-            background: #ffffff;
-            border-radius: 8px;
-            padding: 8px;
-            min-height: 70px;
-            border: 1px solid #d0d0d0;
-            transition: all 0.15s;
-            cursor: pointer;
-        }
-
-        /* Hoje: fundo amarelo + borda amarela */
-        .calendar-day.today {
-            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
-            border-color: #fdcb6e;
-            font-weight: bold;
-        }
-
-        /* Folga: fundo branco, só o badge interno é verde */
-        .calendar-day.folga {
-            background: #ffffff;
-            color: #2d3436;
-        }
-
-        .calendar-day.other-month { opacity: 0.3; }
-
-        .calendar-day-number {
-            font-weight: bold;
-            font-size: 1.1em;
-            margin-bottom: 5px;
-            color: #2d3436;
-        }
-
-        .calendar-day.today .calendar-day-number { color: #2d3436; }
-
-        .calendar-shifts { font-size: 0.7em; margin-top: 4px; }
-
-        .calendar-shifts .shift-tag {
-            font-size: 0.75em;
-            padding: 2px 4px;
-            margin: 2px 0;
-            display: block;
-        }
-
-        /* Linha superior do dia: número + ícone de nota */
-        .cal-day-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-        }
-
-        .note-dot {
-            font-size: 0.75em;
-            line-height: 1;
-            flex-shrink: 0;
-        }
-
-        /* Badge FOLGA interno — verde */
-        .calendar-day.folga .shift-tag.folga {
-            background: linear-gradient(135deg, #55efc4 0%, #00b894 100%);
-            color: white;
-            font-weight: bold;
-            border-radius: 4px;
-        }
-
-        /* Dia selecionado — borda vermelha fina */
-        .calendar-day.selected {
-            border: 1.5px solid #e74c3c;
-            box-shadow: 0 0 0 2px rgba(231,76,60,0.18);
-            position: relative;
-            z-index: 1;
-        }
-        .day-item.selected {
-            border-left-color: #e74c3c !important;
-            box-shadow: 0 0 0 1.5px #e74c3c, 0 3px 10px rgba(0,0,0,0.08);
-        }
-
-        /* ── BOTÕES DE NAVEGAÇÃO — estilo melhorado ── */
-        .navigation-controls {
-            margin-bottom: 20px;
-            padding-bottom: 20px;
-            border-bottom: 2px solid #ebebeb;
-        }
-
-        .nav-buttons {
-            display: flex;
-            gap: 8px;
-            justify-content: center;
-            flex-wrap: wrap;
-        }
-
-        /* Base de todos os botões */
-        .nav-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 4px;
-            border: none;
-            border-radius: 12px;
-            padding: 10px 18px;
-            font-size: 0.88em;
-            font-weight: 700;
-            font-family: inherit;
-            letter-spacing: 0.3px;
-            cursor: pointer;
-            transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
-            box-shadow: 0 3px 8px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.2);
-            position: relative;
-            overflow: hidden;
-            user-select: none;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        /* Ripple sutil ao hover */
-        .nav-btn::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: rgba(255,255,255,0);
-            transition: background 0.2s;
-            border-radius: inherit;
-        }
-        .nav-btn:hover::after  { background: rgba(255,255,255,0.12); }
-        .nav-btn:active::after { background: rgba(0,0,0,0.08); }
-
-        .nav-btn:hover  { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.2); }
-        .nav-btn:active { transform: translateY(1px);  box-shadow: 0 2px 4px rgba(0,0,0,0.15); }
-
-        /* Botões ◀ Dia / Dia ▶ — roxo padrão */
-        .nav-btn {
-            background: linear-gradient(160deg, #7b8ff7 0%, #5a4fcf 100%);
-            color: white;
-        }
-
-        /* Botões ◀◀ Mês/Ciclo — azul-arroxeado mais escuro */
-        .nav-btn#prevPeriodBtn,
-        .nav-btn#nextPeriodBtn {
-            background: linear-gradient(160deg, #667eea 0%, #4a5dc7 100%);
-            color: white;
-        }
-
-        /* Botão HOJE — amarelo-dourado */
-        .today-btn {
-            background: linear-gradient(160deg, #ffe77a 0%, #f5a623 100%) !important;
-            color: #3d2b00 !important;
-            box-shadow: 0 3px 10px rgba(245,166,35,0.35), inset 0 1px 0 rgba(255,255,255,0.3) !important;
-        }
-        .today-btn:hover { box-shadow: 0 6px 18px rgba(245,166,35,0.45), inset 0 1px 0 rgba(255,255,255,0.3) !important; }
-
-        /* Botão Ver Calendário / Ver Próximos Dias — verde-água */
-        .view-toggle-btn {
-            background: linear-gradient(160deg, #5ef5a0 0%, #00c97a 100%) !important;
-            color: #004d28 !important;
-            box-shadow: 0 3px 10px rgba(0,201,122,0.3), inset 0 1px 0 rgba(255,255,255,0.25) !important;
-            padding: 11px 28px !important;
-            border-radius: 14px !important;
-            font-size: 0.92em !important;
-        }
-        .view-toggle-btn:hover { box-shadow: 0 6px 18px rgba(0,201,122,0.4), inset 0 1px 0 rgba(255,255,255,0.25) !important; }
-
-        /* ── SCHEDULE LIST (ciclos) ── */
-        .schedule-title {
-            font-size: 1.25em;
-            font-weight: bold;
-            margin-bottom: 14px;
-            text-align: center;
-            color: #667eea;
-        }
-
-        .day-item {
-            padding: 12px;
-            margin-bottom: 10px;
-            border-radius: 10px;
-            border-left: 5px solid #e0e0e0;
-            background: #f8f9fa;
-        }
-
-        .day-item.today {
-            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
-            font-weight: bold;
-            box-shadow: 0 3px 10px rgba(253,203,110,0.4);
-            border-left-color: #fdcb6e;
-        }
-
-        .day-item.folga {
-            background: #ffffff;
-            color: #2d3436;
-            border-left-color: #00b894;
-        }
-
-        .day-item.folga .day-date,
-        .day-item.folga .day-shifts { color: #2d3436; }
-
-        .day-header {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 5px;
-        }
-
-        .day-date   { font-weight: bold; color: #2d3436; }
-        .day-shifts { font-size: 0.9em; color: #636e72; }
-
-        .shift-tag {
-            display: inline-block;
-            padding: 3px 8px;
-            border-radius: 5px;
-            font-size: 0.85em;
-            margin-right: 5px;
-            margin-top: 5px;
-            background: #dfe6e9;
-            color: #2d3436;
-        }
-
-        /* Badge FOLGA interno — verde em qualquer contexto */
-        .shift-tag.folga {
-            background: linear-gradient(135deg, #55efc4 0%, #00b894 100%);
-            color: white;
-            font-weight: bold;
-        }
-        .shift-tag.duplo { background: #ff7675; color: white; }
-
-        /* ── LEGENDA ── */
-        .legend {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            justify-content: center;
-            margin-top: 15px;
-            padding-top: 15px;
-            border-top: 2px solid #e0e0e0;
-        }
-
-        .legend-item {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            font-size: 0.85em;
-        }
-
-        .legend-color {
-            width: 15px;
-            height: 15px;
-            border-radius: 3px;
-        }
-
-        .footer {
-            text-align: center;
-            color: white;
-            margin-top: 20px;
-            opacity: 0.8;
-            font-size: 0.9em;
-        }
-
-        /* ── STICKY NOTE ── */
-        .sticky-note-panel {
-            background: #fffde7;
-            border-radius: 16px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.25), inset 0 -3px 0 rgba(0,0,0,0.06);
-            overflow: hidden;
-            border-top: 5px solid #fdd835;
-        }
-
-        .sticky-note-header {
-            background: #fdd835;
-            padding: 8px 16px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-        }
-
-        .sticky-note-header span {
-            font-weight: 700;
-            font-size: 0.88em;
-            color: #5a4200;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .sticky-note-clear {
-            background: rgba(0,0,0,0.12);
-            border: none;
-            border-radius: 6px;
-            padding: 3px 8px;
-            font-size: 0.78em;
-            font-weight: 700;
-            color: #5a4200;
-            cursor: pointer;
-            transition: background 0.15s;
-            flex-shrink: 0;
-        }
-        .sticky-note-clear:hover { background: rgba(0,0,0,0.22); }
-
-        .sticky-note-body {
-            padding: 12px 14px 14px;
-            background-image: repeating-linear-gradient(
-                transparent,
-                transparent 27px,
-                rgba(180,150,0,0.15) 27px,
-                rgba(180,150,0,0.15) 28px
-            );
-            background-position: 0 14px;
-        }
-
-        .sticky-textarea {
-            width: 100%;
-            min-height: 90px;
-            background: transparent;
-            border: none;
-            resize: vertical;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            font-size: 0.92em;
-            color: #3d2b00;
-            line-height: 1.6;
-            outline: none;
-            padding: 0;
-        }
-        .sticky-textarea::placeholder { color: #b8a060; opacity: 1; }
-
-        /* Botão Escala — laranja */
-        .escala-btn {
-            background: linear-gradient(160deg, #fd9644 0%, #e67e22 100%) !important;
-            color: white !important;
-            box-shadow: 0 3px 10px rgba(230,126,34,0.35), inset 0 1px 0 rgba(255,255,255,0.2) !important;
-        }
-        .escala-btn:hover { box-shadow: 0 6px 18px rgba(230,126,34,0.45) !important; }
-
-        /* ══ MODAL ══ */
-        .modal-overlay {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.55);
-            backdrop-filter: blur(4px);
-            z-index: 1000;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-        .modal-overlay.open { display: flex; }
-
-        .modal-box {
-            background: #fff;
-            border-radius: 20px;
-            width: 100%;
-            max-width: 480px;
-            max-height: 90vh;
-            overflow-y: auto;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
-            display: flex;
-            flex-direction: column;
-        }
-
-        .modal-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 18px 22px 14px;
-            border-bottom: 1px solid #eee;
-            font-size: 1.1em;
-            font-weight: 700;
-            color: #333;
-            position: sticky;
-            top: 0;
-            background: #fff;
-            border-radius: 20px 20px 0 0;
-            z-index: 1;
-        }
-        .modal-close {
-            background: #f0f0f0; border: none; border-radius: 8px;
-            width: 32px; height: 32px; font-size: 1em; cursor: pointer;
-            color: #555; transition: background 0.15s;
-        }
-        .modal-close:hover { background: #e0e0e0; }
-
-        .modal-body { padding: 18px 22px; display: flex; flex-direction: column; gap: 20px; }
-        .modal-section { display: flex; flex-direction: column; gap: 8px; }
-        .modal-label { font-size: 0.78em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: #888; }
-
-        .preset-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-        .preset-btn {
-            border: 2px solid #e0e0e0; border-radius: 12px; background: #fafafa;
-            padding: 10px 6px; cursor: pointer; font-weight: 700; font-size: 1em;
-            color: #444; display: flex; flex-direction: column; align-items: center;
-            gap: 3px; transition: all 0.15s; font-family: inherit;
-        }
-        .preset-btn span { font-size: 0.65em; font-weight: 500; color: #888; }
-        .preset-btn:hover { border-color: #667eea; color: #667eea; background: #f0f2ff; }
-        .preset-btn:hover span { color: #667eea; }
-        .preset-btn.active { border-color: #667eea; background: linear-gradient(135deg,#667eea,#764ba2); color: white; }
-        .preset-btn.active span { color: rgba(255,255,255,0.8); }
-        .preset-btn.custom { border-style: dashed; }
-
-        .cycle-order-btns { display: flex; gap: 8px; }
-        .order-btn {
-            flex: 1; border: 2px solid #e0e0e0; border-radius: 10px; background: #fafafa;
-            padding: 9px 10px; font-family: inherit; font-size: 0.88em; font-weight: 600;
-            color: #555; cursor: pointer; transition: all 0.15s;
-        }
-        .order-btn.active { border-color: #667eea; background: #f0f2ff; color: #667eea; }
-
-        .modal-row { display: flex; gap: 12px; }
-        .modal-field { display: flex; flex-direction: column; gap: 5px; flex: 1; }
-        .modal-field label { font-size: 0.8em; color: #666; font-weight: 600; }
-        .modal-input {
-            border: 1.5px solid #ddd; border-radius: 10px; padding: 9px 12px;
-            font-size: 0.92em; font-family: inherit; color: #333; outline: none;
-            transition: border 0.15s; background: #fafafa;
-        }
-        .modal-input:focus { border-color: #667eea; background: #fff; }
-        .modal-input.full-width { width: 100%; }
-        .modal-hint { font-size: 0.78em; color: #888; margin-top: 2px; line-height: 1.4; }
-
-        .cycle-preview { display: flex; gap: 5px; flex-wrap: wrap; }
-        .cycle-pill { padding: 5px 10px; border-radius: 20px; font-size: 0.8em; font-weight: 700; }
-        .cycle-pill.trabalho { background: #dfe6e9; color: #2d3436; }
-        .cycle-pill.folga    { background: linear-gradient(135deg,#55efc4,#00b894); color: white; }
-
-        .modal-footer {
-            padding: 14px 22px 18px; border-top: 1px solid #eee;
-            display: flex; gap: 10px; justify-content: flex-end;
-            position: sticky; bottom: 0; background: #fff;
-            border-radius: 0 0 20px 20px;
-        }
-        .modal-cancel {
-            border: 1.5px solid #ddd; background: #fafafa; border-radius: 10px;
-            padding: 10px 20px; font-family: inherit; font-size: 0.9em;
-            font-weight: 600; color: #666; cursor: pointer; transition: background 0.15s;
-        }
-        .modal-cancel:hover { background: #f0f0f0; }
-        .modal-save {
-            background: linear-gradient(160deg,#667eea,#764ba2); color: white;
-            border: none; border-radius: 10px; padding: 10px 22px;
-            font-family: inherit; font-size: 0.9em; font-weight: 700; cursor: pointer;
-            box-shadow: 0 3px 10px rgba(102,126,234,0.35); transition: box-shadow 0.15s, transform 0.15s;
-        }
-        .modal-save:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(102,126,234,0.45); }
-
-        /* ══════════════════════════════════════════
-           LAYOUT MOBILE (portrait / telas estreitas)
-           ══════════════════════════════════════════ */
-        @media (max-width: 700px) {
-            body { padding: 12px; }
-
-            .layout-grid {
-                grid-template-columns: 1fr;
-                gap: 14px;
-            }
-
-            /* No mobile: header (right-col) sobe antes do calendário (left-col) */
-            .left-col  { order: 2; }
-            .right-col { order: 1; }
-
-            .left-col  { gap: 14px; }
-            .right-col { gap: 14px; }
-
-            .card { padding: 18px 14px; border-radius: 16px; }
-
-            .header h1  { font-size: 1.5em; }
-            .header .date { font-size: 1em; }
-
-            /* Status */
-            .status-icon { font-size: 3em; }
-            .status-text { font-size: 1.25em; }
-
-            /* Countdown */
-            .time-box {
-                min-width: 58px;
-                padding: 10px 8px;
-                border-radius: 10px;
-            }
-            .time-number { font-size: 1.5em; }
-            .time-label  { font-size: 0.7em; }
-
-            /* Botões */
-            .nav-btn {
-                padding: 9px 12px;
-                font-size: 0.82em;
-                border-radius: 10px;
-            }
-            .nav-buttons { gap: 6px; }
-
-            .view-toggle-btn {
-                padding: 10px 22px !important;
-                font-size: 0.88em !important;
-            }
-
-            /* Calendário mensal */
-            .calendar-day {
-                min-height: 58px;
-                padding: 5px 4px;
-                font-size: 0.82em;
-            }
-            .calendar-day-number { font-size: 0.95em; }
-            .calendar-shifts     { font-size: 0.62em; }
-            .calendar-shifts .shift-tag { font-size: 0.68em; padding: 1px 3px; }
-            .calendar-grid { gap: 5px; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#6F35FC" id="metaTheme">
+<title>Minha Escala - Emanuel</title>
+<style>
+/* ══════════════════════════════════════════
+   TEMA (cores dos tipos Pokémon via variáveis)
+   ══════════════════════════════════════════ */
+:root{
+  --acc:#6F35FC; --acc-ink:#fff;
+  /* Cores neutras e semânticas no padrão GitHub (Primer) */
+  --folga:var(--acc); --extra:#bc4c00;   /* folga = cor do tipo Pokémon escolhido */ --troca:#0969da; --bh:#1b7c83;
+  --bg-base:#f6f8fa; --card:#ffffff; --text:#1f2328; --muted:#59636e; --line:#d1d9e0;
+  --shadow-sm:0 1px 2px rgba(31,35,40,.08),0 2px 4px rgba(31,35,40,.06);
+  --shadow:0 2px 4px rgba(31,35,40,.06),0 8px 20px rgba(31,35,40,.10);
+  --shadow-lg:0 12px 28px rgba(31,35,40,.18),0 30px 60px rgba(31,35,40,.16);
+  --radius:12px;
+}
+:root[data-mode="dark"]{
+  --folga:var(--acc); --extra:#db6d28; --troca:#4493f8; --bh:#39a7b0;
+  --bg-base:#0d1117; --card:#151b23; --text:#f0f6fc; --muted:#9198a1; --line:#3d444d;
+  --shadow-sm:0 1px 2px rgba(1,4,9,.5),0 2px 6px rgba(1,4,9,.35);
+  --shadow:0 2px 6px rgba(1,4,9,.45),0 10px 24px rgba(1,4,9,.45);
+  --shadow-lg:0 14px 34px rgba(1,4,9,.6),0 30px 70px rgba(1,4,9,.5);
+}
+:root{
+  --bg:var(--bg-base);
+  --acc-soft:color-mix(in srgb,var(--acc) 13%,var(--card));
+  --acc-line:color-mix(in srgb,var(--acc) 40%,var(--card));
+  --acc-dark:color-mix(in srgb,var(--acc) 62%,#000);
+  --folga-soft:color-mix(in srgb,var(--folga) 16%,var(--card));
+  --folga-line:color-mix(in srgb,var(--folga) 40%,var(--card));
+  --extra-soft:color-mix(in srgb,var(--extra) 18%,var(--card));
+  --extra-line:color-mix(in srgb,var(--extra) 50%,var(--card));
+  --troca-soft:color-mix(in srgb,var(--troca) 16%,var(--card));
+  --troca-line:color-mix(in srgb,var(--troca) 45%,var(--card));
+  --bh-soft:color-mix(in srgb,var(--bh) 16%,var(--card));
+  --bh-line:color-mix(in srgb,var(--bh) 45%,var(--card));
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;
+  background:var(--bg);
+  background-attachment:fixed;
+  color:var(--text);
+  min-height:100vh; min-height:100dvh;
+  transition:background .3s,color .3s;
+}
+button{font-family:inherit;-webkit-tap-highlight-color:transparent}
+b,strong,h1,th{font-weight:500}
+.app{max-width:1180px;margin:0 auto;padding:20px 20px 28px}
+
+/* ── TOPO ── */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.pokeball{
+  width:38px;height:38px;flex-shrink:0;border-radius:50%;position:relative;
+  background:linear-gradient(to bottom,var(--acc) 0 45%,#22252e 45% 55%,#fff 55%);
+  border:2.5px solid #22252e;box-shadow:0 4px 12px color-mix(in srgb,var(--acc) 45%,transparent);
+}
+.pokeball::after{content:'';position:absolute;inset:0;margin:auto;width:11px;height:11px;border-radius:50%;background:#fff;border:2.5px solid #22252e}
+.brand-txt{min-width:0}
+.brand-txt h1{font-size:1.35em;font-weight:500;letter-spacing:.2px;white-space:nowrap}
+.brand-txt .date{font-size:.88em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-actions{display:grid;grid-template-columns:repeat(4,44px);gap:8px;flex-shrink:0}
+.icon-btn{
+  width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);
+  color:var(--text);font-size:1.15em;cursor:pointer;box-shadow:var(--shadow);transition:transform .15s,border-color .15s;
+}
+.icon-btn:active{transform:scale(.94)}
+
+/* ── GRADE PRINCIPAL ── */
+.main{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:20px;align-items:start}
+.side{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+
+/* ── CALENDÁRIO ── */
+.cal-head{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:10px;padding:16px 18px 12px;border-bottom:1px solid var(--line)}
+.cal-title{cursor:pointer;text-align:center;font-weight:500;font-size:1.25em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arrow{
+  width:44px;height:40px;border-radius:12px;border:none;cursor:pointer;font-size:1.05em;font-weight:500;
+  background:var(--acc);color:var(--acc-ink);box-shadow:0 4px 12px color-mix(in srgb,var(--acc) 40%,transparent);
+  transition:transform .12s,filter .15s;
+}
+.arrow:active{transform:scale(.92)}
+.cal-tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 18px 12px;border-bottom:1px solid var(--line)}
+.tool{
+  height:38px;border-radius:11px;border:1.5px solid var(--line);background:var(--card);color:var(--text);
+  font-weight:500;font-size:.86em;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px;
+  transition:all .15s;
+}
+.tool.on{background:var(--acc-soft);border-color:var(--acc);color:var(--acc)}
+:root[data-mode="dark"] .tool.on{color:var(--text)}
+.tool.xmode.on{background:var(--extra);border-color:var(--extra);color:#fff}
+.xhint{
+  display:none;margin:12px 18px 0;padding:9px 12px;border-radius:11px;font-size:.84em;font-weight:600;
+  background:var(--extra-soft);border:1px dashed var(--extra);color:var(--text);text-align:center;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.xhint.show{display:block}
+
+.cal-body{padding:12px 18px 14px;touch-action:pan-y}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:6px}
+.wk div{text-align:center;font-size:.74em;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;padding:4px 0}
+.wk div:first-child,.wk div:last-child{color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cd .n{font-size:1.1em}
+
+.cd{
+  position:relative;min-height:90px;border-radius:12px;border:1px solid var(--line);background:var(--card);
+  padding:8px 6px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;
+  color:var(--text);font:inherit;text-align:left;transition:transform .1s,box-shadow .15s,border-color .15s;
+}
+.cd:active{transform:scale(.95)}
+.cd .n{
+  width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
+  font-weight:500;font-size:1em;font-variant-numeric:tabular-nums;
+}
+.cd.out{opacity:.35}
+.cd.folga{background:var(--folga-soft);border-color:var(--folga-line)}
+.cd.extra{background:var(--extra-soft);border-color:var(--extra-line)}
+.cd.folga.extra{background:linear-gradient(135deg,var(--folga-soft) 0 50%,var(--extra-soft) 50% 100%)}
+.cd.troca{background:var(--troca-soft);border-color:var(--troca-line)}
+.cd.folga.troca{background:linear-gradient(135deg,var(--folga-soft) 0 50%,var(--troca-soft) 50% 100%)}
+.cd.bh{background:var(--bh-soft);border-color:var(--bh-line)}
+.cd.today .n{box-shadow:inset 0 0 0 2px var(--acc);color:var(--acc);font-weight:500}
+.cd.sel{border:2px solid var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent);z-index:1}
+.cd.sel .n{background:var(--acc);color:var(--acc-ink);box-shadow:none}
+.cd .cdi{margin-top:auto;display:grid;place-items:center;line-height:0}
+.cd .cdi .svg{width:17px;height:17px}
+.cd .cdi.spec{animation:optPop .28s ease-out}
+.cd .cdi.spec .svg{width:20px;height:20px}
+.cd .dot{margin-top:auto;align-self:center;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 2px var(--card),0 1px 3px rgba(0,0,0,.35);margin-bottom:2px}
+.cd .pin{position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px var(--card)}
+.tags{margin-top:auto;display:flex;flex-direction:column;gap:3px;width:100%}
+.tag{
+  font-size:.64em;font-weight:500;letter-spacing:.3px;padding:2px 6px;border-radius:6px;color:#fff;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;
+}
+.tag.f{background:var(--folga);color:var(--acc-ink)}
+.tag.x{background:var(--extra)}
+.tag.t{background:var(--troca)}
+.tag.b{background:var(--bh)}
+
+.legend{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:12px 18px 16px;border-top:1px solid var(--line)}
+/* cada item: "cabeçalho" colorido com ícone em cima, nome embaixo */
+.lg{font:inherit;padding:0;cursor:pointer;color:inherit;transition:opacity .15s,transform .1s,box-shadow .15s;display:flex;flex-direction:column;align-items:stretch;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.lg-h{height:30px;display:grid;place-items:center;background:var(--c);color:#fff}
+.lg-h .svg{width:18px;height:18px}
+.lg-t{padding:5px 2px;text-align:center;font-size:.76em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lg.hoje .lg-h{background:var(--card);color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc);border-radius:10px 10px 0 0}
+.lg.nota .lg-h{color:var(--acc-ink)}
+.lg:active{transform:scale(.95)}
+/* filtro ativo: o botão escolhido ganha contorno, os outros ficam apagados */
+.legend.filtering .lg{opacity:.45}
+.legend.filtering .lg.on{opacity:1;box-shadow:0 0 0 2px var(--c,var(--acc)),var(--shadow)}
+.lg.on .lg-t{color:var(--text)}
+.cd.dim{opacity:.18;box-shadow:none}
+.cd.hit{box-shadow:0 0 0 2px var(--hitc,var(--acc)),var(--shadow)}
+
+/* Lista do ciclo */
+.cyc{display:flex;flex-direction:column;gap:8px}
+.cr{
+  display:grid;grid-template-columns:120px 62px minmax(0,1fr) 16px;align-items:center;gap:10px;
+  padding:12px 14px;border-radius:12px;border:1px solid var(--line);border-left:5px solid var(--acc-line);
+  background:var(--card);color:var(--text);font:inherit;text-align:left;cursor:pointer;transition:transform .1s;
+}
+.cr:active{transform:scale(.98)}
+.cr.folga{background:var(--folga-soft);border-left-color:var(--folga)}
+.cr.extra{border-left-color:var(--extra)}
+.cr.troca{background:var(--troca-soft);border-left-color:var(--troca)}
+.cr.folga.troca{background:linear-gradient(90deg,var(--folga-soft),var(--troca-soft))}
+.cr.bh{background:var(--bh-soft);border-left-color:var(--bh)}
+.cr.today .cr-wd::after{content:' · HOJE';color:var(--acc);font-weight:500}
+.cr.sel{border:2px solid var(--acc);border-left-width:5px;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 20%,transparent)}
+.cr-wd{font-weight:500;white-space:nowrap}
+.cr-dt{color:var(--muted);font-variant-numeric:tabular-nums;font-weight:600}
+.cr-tags{display:flex;gap:6px;justify-content:flex-end;min-width:0}
+.chip{font-size:.74em;font-weight:500;padding:4px 9px;border-radius:8px;white-space:nowrap;background:var(--acc-soft);color:var(--text)}
+.chip.f{background:var(--folga);color:var(--acc-ink)}
+.chip.x{background:var(--extra);color:#fff}
+.chip.t{background:var(--troca);color:#fff}
+.chip.b{background:var(--bh);color:#fff}
+.cr .pin{width:8px;height:8px;border-radius:50%;background:var(--acc);justify-self:end}
+
+/* ── STATUS + CONTAGEM (estilo cartão de tipo do Pokémon GO Hub) ── */
+.status{
+  --c1:color-mix(in srgb,var(--acc) 80%,#fff); --c2:var(--acc);
+  position:relative;overflow:hidden;isolation:isolate;
+  border-radius:var(--radius);padding:18px;color:var(--acc-ink);
+  background:
+    radial-gradient(120% 90% at 0% 0%,rgba(255,255,255,.28),transparent 55%),
+    linear-gradient(135deg,var(--c1),var(--c2));
+  box-shadow:0 6px 18px color-mix(in srgb,var(--c2) 35%,transparent);
+  transition:background .3s,box-shadow .3s;
+}
+/* Pokébola marca-d'água no canto */
+.status::before{
+  content:'';position:absolute;z-index:-1;right:-46px;top:-46px;width:190px;height:190px;border-radius:50%;
+  border:18px solid rgba(255,255,255,.14);
+  background:linear-gradient(transparent 45%,rgba(255,255,255,.14) 45% 55%,transparent 55%);
+}
+.status::after{
+  content:'';position:absolute;z-index:-1;right:23px;top:23px;width:52px;height:52px;border-radius:50%;
+  border:14px solid rgba(255,255,255,.14);background:transparent;box-sizing:border-box;
+}
+.status.folga{color:var(--acc-ink)}   /* folga usa a cor do tema */
+.status.extra{--c1:#F59A50;--c2:#EE8130;color:#fff}   /* tipo Fogo   */
+.status .st-txt,.status .cnt-title,.status .tb{text-shadow:0 1px 2px rgba(0,0,0,.16)}
+.st-top{display:flex;align-items:center;gap:14px}
+.st-ico{width:54px;height:54px;flex-shrink:0;border-radius:16px;background:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.35);display:grid;place-items:center;font-size:1.75em}
+.st-txt{min-width:0}
+.st-txt b{display:block;font-size:1.18em;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-txt span{display:block;font-size:.88em;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cnt-title{margin:14px 0 8px;font-size:.84em;font-weight:600;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cnt{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tb{background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:8px 4px;text-align:center}
+.tb b{display:block;font-size:1.5em;font-variant-numeric:tabular-nums;line-height:1.15}
+.tb small{font-size:.66em;text-transform:uppercase;letter-spacing:.7px;opacity:.9}
+
+/* ── PAINEL DO DIA ── */
+.ph{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.ph-t{min-width:0}
+.ph-t small{display:block;font-size:.72em;font-weight:500;color:var(--acc);text-transform:uppercase;letter-spacing:.7px}
+.ph-t b{display:block;font-size:1.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pb{padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px}
+/* Opções do dia (Normal / Extra / Troca / Folga BH) */
+.dopts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.dopt{
+  height:58px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--text);
+  font-weight:500;font-size:.8em;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;cursor:pointer;white-space:nowrap;overflow:hidden;transition:all .15s;padding:0 2px;
+}
+.dopt i{font-style:normal;font-size:1.3em;line-height:1}
+.dopt:disabled{opacity:.35;cursor:not-allowed}
+.dopt.on{border-color:transparent;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.dopt.on[data-o="normal"]{background:var(--acc);color:var(--acc-ink)}
+.dopt.on[data-o="extra"]{background:var(--extra)}
+.dopt.on[data-o="troca"]{background:var(--troca)}
+.dopt.on[data-o="bh"]{background:var(--bh)}
+
+/* Menu ao clicar no dia */
+.dm-bg{display:none;position:fixed;inset:0;z-index:140;background:rgba(10,12,20,.45);backdrop-filter:blur(3px)}
+.dm-bg.open{display:block}
+/* popup do dia: flutuante, sempre no centro da tela, sem encostar nas bordas */
+.dmenu{
+  display:none;position:fixed;z-index:150;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(440px,calc(100vw - 32px));font-size:1.05em;color:var(--text);margin-top:20px;
+}
+.dmenu.open{display:block;animation:dmPop .16s ease-out}
+/* a caixa do popup (a aba fica FORA dela, encaixada no topo) */
+.dm-box{
+  position:relative;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;
+  display:flex;flex-direction:column;gap:16px;
+  max-height:calc(100vh - 110px);max-height:calc(100dvh - 110px);overflow-y:auto;
+  transition:border-color .2s;
+}
+.dm-box.tabbed{border-top:3px solid var(--c);border-top-left-radius:0}
+@keyframes dmPop{from{opacity:0;transform:translate(-50%,-47%) scale(.97)}to{opacity:1;transform:translate(-50%,-50%)}}
+.dm-opts .dopt:not(.on){opacity:.5;filter:saturate(.35);box-shadow:none}
+.dm-opts .dopt:not(.on):not(:disabled):hover{opacity:.85;filter:none}
+.dm-opts .dopt:disabled{opacity:.25}
+.dm-opts .dopt:active{transform:scale(.92)}
+.dm-opts .dopt.on{animation:optPop .28s ease-out}
+@keyframes optPop{0%{transform:scale(.9)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+/* aba de alteração (estilo guia do Chrome): só o nome, centralizado */
+.chg-wrap{position:absolute;left:0;right:0;bottom:calc(100% - 1px);display:flex;justify-content:flex-start;pointer-events:none;z-index:1}
+.chg[data-new]{animation:chgIn .2s ease-out}
+.chg{position:relative;min-width:42%;padding:9px 26px 7px;text-align:center;background:var(--c);color:var(--ci);
+  border-radius:14px 14px 0 0;font-size:.92em;letter-spacing:1px;text-transform:uppercase;white-space:nowrap}
+.chg::before,.chg::after{content:'';position:absolute;bottom:0;width:12px;height:12px}
+.chg::before{display:none}
+.chg::after{right:-12px;background:radial-gradient(circle at 100% 0,transparent 11.5px,var(--c) 12px)}
+@keyframes chgIn{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+.dm-opts{grid-template-columns:repeat(3,1fr)}
+.dm-foot{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding-top:14px;border-top:1px solid var(--line)}
+.dm-foot .btn{height:48px;font-size:.95em}
+/* campos de horário: texto centralizado, formato HH:MM */
+/* Total: só leitura (calculado da entrada até a saída) */
+.inp.ro{background:var(--extra-soft);border-style:dashed;cursor:default;pointer-events:none;box-shadow:none}
+.xtimes.off .inp.ro{background:var(--bg-base)}
+.inp.hm{text-align:center;font-variant-numeric:tabular-nums;letter-spacing:.5px;padding:0 6px}
+.dmenu .fld label,.xtimes .fld label{text-align:center}
+.dmenu .inp.hm{font-size:1.15em}
+.dm-top{display:flex;align-items:center;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.dm-ht{flex:1;min-width:0}
+.dm-ht b{display:block;font-size:1.2em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm-ht small{display:block;color:var(--muted);font-size:.8em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm-sub{display:flex;align-items:center;gap:8px;margin-top:6px;min-width:0}
+.dm-sub .chip{flex-shrink:0}
+.dm-top{align-items:flex-start}
+.dmenu .note{min-height:110px}
+.dmenu .dopt{height:78px;font-size:.92em;gap:6px}
+.dmenu .dopt .svg{width:28px;height:28px}
+.dmenu .inp{height:46px;font-size:1em}
+.dmenu .fld label,.dmenu .ml{font-size:.76em}
+.dmenu .mx{width:38px;height:38px}
+.dmenu .chip{font-size:.8em;padding:5px 10px}
+@keyframes dmIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.dm-h{font-weight:500;font-size:.84em;padding:6px 8px 9px;border-bottom:1px solid var(--line);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm-h small{display:block;color:var(--muted);font-weight:600;font-size:.9em}
+.dm-o{
+  display:grid;grid-template-columns:32px minmax(0,1fr) 16px;align-items:center;gap:10px;width:100%;
+  padding:9px 8px;border:none;background:none;border-radius:11px;color:var(--text);
+  font-weight:500;font-size:.92em;text-align:left;cursor:pointer;
+}
+.dm-o i{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-style:normal;color:#fff}
+.dm-o span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm-o small{display:block;font-weight:500;color:var(--muted);font-size:.78em}
+.dm-o.on{background:var(--acc-soft)}
+.dm-o .ck{color:var(--acc);display:grid;place-items:center}
+/* ── ÍCONES SVG (cor do tema) ── */
+.ic{display:inline-flex;font-style:normal}
+.svg{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;vertical-align:-.2em}
+/* Ícone de arquivo (icons/*.svg) pintado na cor do texto/tema: a imagem fica fora
+   da caixa e só a "sombra" colorida (currentColor) aparece no lugar */
+.icf{display:inline-block;overflow:hidden;line-height:0}
+.icf img{display:block;width:100%;height:100%;position:relative;left:-3000px;filter:drop-shadow(3000px 0 0 currentColor);pointer-events:none;object-fit:contain}
+/* ícone com as cores originais do arquivo (sem pintar) */
+.icf.raw img{left:0;filter:none}
+.icon-btn{display:grid;place-items:center}
+.icon-btn .svg{width:22px;height:22px;color:var(--acc)}
+.icon-btn{position:relative}
+.icon-btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.icon-btn .badge{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--acc);color:var(--acc-ink);font-size:.62em;display:grid;place-items:center;font-weight:500}
+.icon-btn:disabled .badge{display:none}
+.arrow{display:grid;place-items:center}
+.arrow .svg{width:22px;height:22px;stroke-width:2.6}
+.tool{display:flex;align-items:center;justify-content:center;gap:6px}
+.tool .svg{color:var(--acc);width:17px;height:17px}
+.tool.xmode.on .svg{color:#fff}
+.xhint .svg{color:var(--extra)}
+.st-ico .svg{width:28px;height:28px}
+.dopt .svg{width:22px;height:22px;color:var(--acc)}
+.dopt.on .svg{color:inherit}
+.dm-o i .svg{width:18px;height:18px}
+.dm-o .ck .svg{width:18px;height:18px;stroke-width:3}
+.opt .svg{color:var(--acc);width:20px;height:20px}
+.opt.on .svg{color:inherit}
+.th i .svg{width:14px;height:14px;stroke-width:2.4}
+.tag .svg,.chip .svg,.xchip .svg,.pill .svg{width:1.15em;height:1.15em;stroke-width:2.6;vertical-align:-.22em}
+.ml .svg,.mh .svg{color:var(--acc);width:1.2em;height:1.2em}
+.mh span{display:flex;align-items:center;gap:8px}
+.ml{display:inline-flex;align-items:center;gap:5px}
+.mx{display:grid;place-items:center} .mx .svg{width:16px;height:16px}
+.lnk{display:inline-flex;align-items:center;gap:3px} .lnk .svg{width:13px;height:13px}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px}
+.toast{display:flex;align-items:center;gap:8px}
+.toast .svg{color:var(--acc);filter:brightness(1.4)}
+.dm-o:disabled{opacity:.35;cursor:not-allowed}
+.xtimes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;transition:opacity .15s}
+.xtimes.off{opacity:.4}
+.xtimes.off .inp{cursor:not-allowed}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fld label{font-size:.7em;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.inp{
+  width:100%;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg-base);
+  color:var(--text);padding:0 10px;font:inherit;font-size:.92em;outline:none;transition:border-color .15s;
+}
+.inp:focus{border-color:var(--acc)}
+.hrs{text-align:center;background:var(--extra-soft);font-variant-numeric:tabular-nums}
+.note{
+  width:100%;min-height:96px;resize:vertical;border-radius:12px;border:1.5px solid var(--line);
+  padding:10px 12px;font:inherit;font-size:.92em;line-height:28px;color:var(--text);outline:none;
+  background:
+    repeating-linear-gradient(transparent 0 27px,color-mix(in srgb,var(--acc) 18%,transparent) 27px 28px) 0 9px / 100% 28px local,
+    var(--acc-soft);
+}
+.note:focus{border-color:var(--acc)}
+.note::placeholder{color:var(--muted)}
+.note-row{display:flex;justify-content:space-between;align-items:center}
+.lnk{border:none;background:none;color:var(--muted);font-weight:500;font-size:.78em;cursor:pointer;padding:2px 4px}
+
+/* ── RESUMO ── */
+.sum{padding:10px}
+.sum-t{font-size:.7em;font-weight:500;color:var(--acc);text-transform:uppercase;letter-spacing:.7px;margin:0 2px 8px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.stat{border-radius:10px;padding:14px 2px 12px;text-align:center;background:var(--acc-soft);display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:78px}
+.stat b{display:block;font-size:1.6em;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat small{font-size:.66em;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat.f{background:var(--folga-soft)} .stat.x{background:var(--extra-soft)}
+
+/* ── MODAIS ── */
+.ov{display:none;position:fixed;inset:0;background:rgba(10,12,20,.55);backdrop-filter:blur(4px);z-index:100;align-items:center;justify-content:center;padding:16px}
+.ov.open{display:flex}
+.mbox{background:var(--card);color:var(--text);border-radius:20px;width:100%;max-width:480px;max-height:92vh;max-height:92dvh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.4);display:flex;flex-direction:column}
+.mh{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line);font-weight:500;font-size:1.05em;position:sticky;top:0;background:var(--card);z-index:1}
+.mx{width:34px;height:34px;border-radius:10px;border:none;background:var(--bg-base);color:var(--text);cursor:pointer;font-size:1em}
+.mb{padding:16px 20px;display:flex;flex-direction:column;gap:18px}
+.ms{display:flex;flex-direction:column;gap:8px}
+.ml{font-size:.72em;font-weight:500;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.opt{
+  border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);cursor:pointer;
+  padding:9px 6px;font-weight:500;font-size:.95em;display:flex;flex-direction:column;align-items:center;gap:2px;
+  white-space:nowrap;transition:all .15s;
+}
+.opt{min-height:60px;justify-content:center}
+.opt span{font-size:.66em;font-weight:600;color:var(--muted)}
+.opt.on{border-color:var(--acc);background:var(--acc);color:var(--acc-ink)}
+.opt.on span{color:inherit;opacity:.85}
+.opt:disabled{opacity:.4;cursor:not-allowed}
+.opt.dash{border-style:dashed}
+.hint{font-size:.78em;color:var(--muted);line-height:1.4}
+.preview{display:flex;gap:5px;flex-wrap:wrap}
+.pill{padding:5px 10px;border-radius:20px;font-size:.78em;font-weight:500}
+.pill.t{background:var(--acc-soft);color:var(--text)}
+.pill.f{background:var(--folga);color:var(--acc-ink)}
+.mf{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:14px 20px 18px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--card)}
+.btn{height:44px;border-radius:12px;font-weight:500;font-size:.92em;cursor:pointer;white-space:nowrap;border:1.5px solid var(--line);background:var(--card);color:var(--text)}
+.btn.danger{border:none;background:linear-gradient(135deg,#e5534b,#c93c37);color:#fff;box-shadow:0 4px 12px rgba(207,34,46,.3)}
+.btn.danger:disabled{opacity:.4;box-shadow:none;cursor:not-allowed}
+.btn.pri{border:none;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 72%,#fff),var(--acc));color:var(--acc-ink)}
+
+/* Temas */
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.th{
+  display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);
+  background:var(--card);color:var(--text);cursor:pointer;font-weight:500;font-size:.86em;white-space:nowrap;overflow:hidden;
+}
+.th i{width:22px;height:22px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;font-style:normal;font-size:.75em;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+.th.on{border-color:var(--acc);background:var(--acc-soft)}
+
+.toast{
+  position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;pointer-events:none;
+  background:#22252e;color:#fff;padding:11px 18px;border-radius:12px;font-weight:500;font-size:.9em;
+  box-shadow:0 10px 30px rgba(0,0,0,.3);transition:all .25s;z-index:200;white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (hover:hover){
+  .icon-btn:hover,.tool:hover{border-color:var(--acc)}
+  .arrow:hover{filter:brightness(1.1)}
+  .cd:hover{box-shadow:0 4px 14px color-mix(in srgb,var(--acc) 20%,transparent);border-color:var(--acc-line)}
+  .cd.sel:hover{border-color:var(--acc)}
+  .opt:hover,.th:hover{border-color:var(--acc)}
+}
+
+
+/* ══ PROFUNDIDADE (sombras em camadas) ══ */
+.cd{box-shadow:var(--shadow-sm)}
+.cd.out{box-shadow:none}
+.cd.sel{box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent),var(--shadow)}
+.tool,.dopt,.opt,.th,.inp,.lg,.stat,.cr,.btn{box-shadow:var(--shadow-sm)}
+.tool.on,.dopt.on,.opt.on{box-shadow:0 4px 12px color-mix(in srgb,var(--acc) 30%,transparent),var(--shadow-sm)}
+.dopt.on[data-o="extra"]{box-shadow:0 4px 12px color-mix(in srgb,var(--extra) 35%,transparent)}
+.dopt.on[data-o="troca"]{box-shadow:0 4px 12px color-mix(in srgb,var(--troca) 35%,transparent)}
+.dopt.on[data-o="bh"]{box-shadow:0 4px 12px color-mix(in srgb,var(--bh) 35%,transparent)}
+.inp:disabled,.opt:disabled,.dopt:disabled{box-shadow:none}
+.note{box-shadow:inset 0 1px 3px rgba(0,0,0,.08)}
+.arrow{box-shadow:0 4px 10px color-mix(in srgb,var(--acc) 40%,transparent),inset 0 1px 0 rgba(255,255,255,.25)}
+.dm-box,.mbox{box-shadow:var(--shadow-lg),0 0 0 1px var(--line)}
+.toast{box-shadow:var(--shadow-lg)}
+@media (hover:hover){
+  .cd:hover{box-shadow:var(--shadow);transform:translateY(-1px)}
+  .tool:hover,.dopt:not(:disabled):hover,.opt:not(:disabled):hover,.th:hover,.icon-btn:not(:disabled):hover{box-shadow:var(--shadow);transform:translateY(-1px)}
+}
+
+/* ══════════════════════════════════════════
+   MOBILE
+   ══════════════════════════════════════════ */
+@media (max-width:760px){
+  .app{padding:12px 12px calc(20px + env(safe-area-inset-bottom))}
+  .topbar{margin-bottom:12px}
+  .brand-txt h1{font-size:1.15em}
+  .brand-txt .date{font-size:.8em}
+  .pokeball{width:34px;height:34px}
+  .top-actions{grid-template-columns:repeat(4,40px);gap:6px}
+  .icon-btn{width:40px;height:40px;border-radius:12px}
+  .icon-btn .svg{width:20px;height:20px}
+  .main{grid-template-columns:1fr;gap:12px}
+  .side{display:contents}
+  #statusBox{order:1}
+  #calCard{order:2}
+  #dayCard{order:3}
+  #sumCard{order:4}
+
+  .status{padding:14px}
+  .st-ico{width:46px;height:46px;font-size:1.5em;border-radius:14px}
+  .st-txt b{font-size:1.05em}
+  .cnt-title{margin:10px 0 6px}
+  .tb{padding:6px 2px}
+  .tb b{font-size:1.25em}
+
+  .cal-head{padding:12px 12px 10px;grid-template-columns:44px 1fr 44px}
+  .cal-title{font-size:1.1em}
+  .cal-tools{padding:0 12px 10px;gap:6px}
+  .tool{font-size:.8em;height:36px;padding:0 4px}
+  .xhint{margin:10px 12px 0;font-size:.78em}
+  .cal-body{padding:8px 6px 10px}
+  .wk,.grid{gap:3px}
+  .wk div{font-size:.66em}
+  .cd{min-height:62px;padding:6px 2px 5px;align-items:center;gap:3px;border-radius:10px}
+  .cd .n{width:32px;height:32px;font-size:1.08em}
+  .stat{min-height:70px}
+  .stat b{font-size:1.45em}
+  .cd .dot{width:8px;height:8px}
+  .cd .cdi .svg{width:14px;height:14px}
+  .cd .cdi.spec .svg{width:17px;height:17px}
+  .tags{align-items:center}
+  .tag.f{display:none}
+  .tag.x,.tag.t,.tag.b{font-size:.6em;padding:0 5px;border-radius:5px}
+  .tag .tl{display:none}
+  .dopt{height:54px;font-size:.74em}
+  .dm-box{padding:16px 14px;gap:14px;border-radius:18px}
+  .dmenu .dopt{height:68px;font-size:.82em}
+  /* no celular o resumo/edição do dia fica só no popup (sem rolar a página) */
+  #dayCard{display:none}
+  .legend{padding:10px 10px 12px;gap:4px}
+  .lg-h{height:26px}
+  .lg-h .svg{width:16px;height:16px}
+  .lg-t{font-size:.64em;padding:4px 1px}
+
+  .cr{grid-template-columns:minmax(0,1fr) auto 10px;padding:11px 12px;gap:8px}
+  .cr-dt{display:none}
+  .cr-wd small{display:block;font-weight:600;color:var(--muted);font-size:.82em}
+  .themes{grid-template-columns:repeat(2,1fr)}
+  .mb{padding:14px 16px}
+  .mh,.mf{padding-left:16px;padding-right:16px}
+}
+@media (min-width:761px){ .cr-wd small{display:none} }
+</style>
 </head>
 <body>
-    <div class="container">
+<div class="app">
 
-        <!-- ── LAYOUT GRID: col-esq = calendário | col-dir = header + status + countdown ── -->
-        <div class="layout-grid">
-
-            <!-- COLUNA ESQUERDA: calendário com navegação -->
-            <div class="left-col">
-                <div class="card">
-                    <div class="navigation-controls">
-                        <div class="nav-buttons">
-                            <button class="nav-btn" onclick="changeDay(-1)" title="Dia anterior">◀ Dia</button>
-                            <button class="nav-btn" id="prevPeriodBtn" onclick="changeWeek(-1)" title="Período anterior">◀◀ Ciclo</button>
-                            <button class="nav-btn today-btn" onclick="goToday()">🏠 HOJE</button>
-                            <button class="nav-btn" id="nextPeriodBtn" onclick="changeWeek(1)" title="Próximo período">Ciclo ▶▶</button>
-                            <button class="nav-btn" onclick="changeDay(1)" title="Próximo dia">Dia ▶</button>
-                        </div>
-                        <div class="nav-buttons" style="margin-top: 8px; gap: 8px;">
-                            <button class="nav-btn view-toggle-btn" onclick="toggleView()">
-                                <span id="viewBtnText">📅 Ver Calendário</span>
-                            </button>
-                            <button class="nav-btn escala-btn" onclick="openEscalaModal()" title="Configurar escala">⚙️ Escala</button>
-                        </div>
-                    </div>
-
-                    <div class="schedule-week" id="weekView">
-                        <div class="schedule-title" id="weekTitle">📅 Ciclo Atual</div>
-                        <div id="weekSchedule"></div>
-                        <div class="legend">
-                            <div class="legend-item">
-                                <div class="legend-color" style="background: #ffeaa7;"></div>
-                                <span>Dia Atual</span>
-                            </div>
-                            <div class="legend-item">
-                                <div class="legend-color" style="background: #55efc4;"></div>
-                                <span>Folga</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="schedule-month" id="monthView" style="display: none;">
-                        <div class="schedule-title" id="monthTitle">📅 Calendário do Mês</div>
-                        <div id="monthSchedule"></div>
-                        <div class="legend">
-                            <div class="legend-item">
-                                <div class="legend-color" style="background: #ffeaa7;"></div>
-                                <span>Dia Atual</span>
-                            </div>
-                            <div class="legend-item">
-                                <div class="legend-color" style="background: #55efc4;"></div>
-                                <span>Folga</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-            </div><!-- /left-col -->
-
-            <!-- COLUNA DIREITA: header + status + countdown + nota -->
-            <div class="right-col">
-                <div class="header">
-                    <h1>🏢 Minha Escala</h1>
-                    <div class="date" id="currentDate"></div>
-                </div>
-
-                <div class="card">
-                    <div class="status" id="statusCard">
-                        <div class="status-icon" id="statusIcon">⏰</div>
-                        <div class="status-text" id="statusText">Carregando...</div>
-                        <div class="status-detail" id="statusDetail"></div>
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div class="countdown" id="countdownCard">
-                        <div class="countdown-title" id="countdownTitle">Próximo turno em:</div>
-                        <div class="countdown-timer" id="countdownTimer"></div>
-                    </div>
-                </div>
-
-                <!-- STICKY NOTE — abaixo do countdown -->
-                <div class="sticky-note-panel" id="stickyPanel">
-                    <div class="sticky-note-header">
-                        <span id="stickyTitle">📝 Nota</span>
-                        <button class="sticky-note-clear" onclick="clearNote()">✕ Limpar</button>
-                    </div>
-                    <div class="sticky-note-body">
-                        <textarea class="sticky-textarea" id="stickyTextarea"
-                            placeholder="Anotação para este dia..."></textarea>
-                    </div>
-                </div>
-            </div>
-
-        </div><!-- /layout-grid -->
+  <!-- TOPO -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="pokeball"></div>
+      <div class="brand-txt">
+        <h1>Minha Escala</h1>
+        <div class="date" id="currentDate"></div>
+      </div>
     </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="clearBtn" onclick="openClearAll()" title="Limpar todas as marcações e notas"><i class="ic" data-ic="trash"></i></button>
+      <button class="icon-btn" id="undoBtn" onclick="undo()" title="Desfazer última ação (Ctrl+Z)" disabled><i class="ic" data-ic="undo"></i><span class="badge" id="undoCount"></span></button>
+      <button class="icon-btn" onclick="openTheme()" title="Tema"><i class="ic" data-ic="palette"></i></button>
+      <button class="icon-btn" onclick="openEscala()" title="Configurar escala"><i class="ic" data-ic="gear"></i></button>
+    </div>
+  </header>
 
-    <!-- ══ MODAL CONFIGURAÇÃO DE ESCALA ══ -->
-    <div class="modal-overlay" id="escalaModal" onclick="closeEscalaModal(event)">
-        <div class="modal-box">
-            <div class="modal-header">
-                <span>⚙️ Configurar Escala</span>
-                <button class="modal-close" onclick="closeEscalaModal()">✕</button>
-            </div>
-            <div class="modal-body">
+  <div class="main">
 
-                <!-- Presets -->
-                <div class="modal-section">
-                    <label class="modal-label">Modo de Escala</label>
-                    <div class="preset-grid">
-                        <button class="preset-btn" data-trabalho="3" data-folga="1" onclick="applyPreset(this)">3×1<span>3 trab / 1 folga</span></button>
-                        <button class="preset-btn" data-trabalho="4" data-folga="2" onclick="applyPreset(this)">4×2<span>4 trab / 2 folga</span></button>
-                        <button class="preset-btn" data-trabalho="5" data-folga="1" onclick="applyPreset(this)">5×1<span>5 trab / 1 folga</span></button>
-                        <button class="preset-btn" data-trabalho="5" data-folga="2" onclick="applyPreset(this)">5×2<span>5 trab / 2 folga</span></button>
-                        <button class="preset-btn" data-trabalho="6" data-folga="2" onclick="applyPreset(this)">6×2<span>6 trab / 2 folga</span></button>
-                        <button class="preset-btn custom" onclick="applyCustom()">✏️ Custom<span>personalizado</span></button>
-                    </div>
-                </div>
+    <!-- CALENDÁRIO -->
+    <section class="card" id="calCard">
+      <div class="cal-head">
+        <button class="arrow" onclick="nav(-1)" title="Anterior"><i class="ic" data-ic="left"></i></button>
+        <div class="cal-title" id="calTitle" onclick="goToday()" title="Voltar para hoje"></div>
+        <button class="arrow" onclick="nav(1)" title="Próximo"><i class="ic" data-ic="right"></i></button>
+      </div>
+      <div class="cal-body" id="calBody"></div>
+      <div class="legend" id="legend">
+        <button class="lg hoje" data-f="hoje" onclick="setLegFilter('hoje')" title="Mostrar só os dias de Hoje"><div class="lg-h"><i class="ic" data-ic="home"></i></div><div class="lg-t">Hoje</div></button>
+        <button class="lg " data-f="folga" style="--c:var(--folga)" onclick="setLegFilter('folga')" title="Mostrar só os dias de Folga"><div class="lg-h" style="color:var(--acc-ink)"><i class="ic" data-ic="folga"></i></div><div class="lg-t">Folga</div></button>
+        <button class="lg " data-f="extra" style="--c:var(--extra)" onclick="setLegFilter('extra')" title="Mostrar só os dias de Extra"><div class="lg-h"><i class="ic" data-ic="bolt"></i></div><div class="lg-t">Extra</div></button>
+        <button class="lg " data-f="troca" style="--c:var(--troca)" onclick="setLegFilter('troca')" title="Mostrar só os dias de Troca"><div class="lg-h"><i class="ic" data-ic="swap"></i></div><div class="lg-t">Troca</div></button>
+        <button class="lg " data-f="bh" style="--c:var(--bh)" onclick="setLegFilter('bh')" title="Mostrar só os dias de Folga BH"><div class="lg-h"><i class="ic" data-ic="bh"></i></div><div class="lg-t">Folga BH</div></button>
+        <button class="lg nota" data-f="nota" style="--c:var(--acc)" onclick="setLegFilter('nota')" title="Mostrar só os dias de Nota"><div class="lg-h"><i class="ic" data-ic="note"></i></div><div class="lg-t">Nota</div></button>
+      </div>
+    </section>
 
-                <!-- Personalizado: dias de trabalho e folga -->
-                <div class="modal-section" id="customSection" style="display:none;">
-                    <label class="modal-label">Personalizado</label>
-                    <div class="modal-row">
-                        <div class="modal-field">
-                            <label>Dias de trabalho</label>
-                            <input type="number" id="inputTrabalho" min="1" max="14" value="4" class="modal-input">
-                        </div>
-                        <div class="modal-field">
-                            <label>Dias de folga</label>
-                            <input type="number" id="inputFolga" min="1" max="14" value="2" class="modal-input">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Ordem do ciclo -->
-                <div class="modal-section">
-                    <label class="modal-label">Início do ciclo com</label>
-                    <div class="cycle-order-btns">
-                        <button class="order-btn active" id="orderFolgaFirst" onclick="setCycleOrder('folga')">🏖️ Folga primeiro</button>
-                        <button class="order-btn" id="orderTrabalhoFirst" onclick="setCycleOrder('trabalho')">🏢 Trabalho primeiro</button>
-                    </div>
-                </div>
-
-                <!-- Horário do turno -->
-                <div class="modal-section">
-                    <label class="modal-label">Horário do Turno</label>
-                    <div class="modal-row">
-                        <div class="modal-field">
-                            <label>Entrada</label>
-                            <input type="time" id="inputStart" value="13:00" class="modal-input">
-                        </div>
-                        <div class="modal-field">
-                            <label>Saída</label>
-                            <input type="time" id="inputEnd" value="22:48" class="modal-input">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Data de referência -->
-                <div class="modal-section">
-                    <label class="modal-label">Primeiro dia do ciclo (data real)</label>
-                    <input type="date" id="inputStartDate" class="modal-input full-width">
-                    <p class="modal-hint">Este dia deve ser o <strong>1º dia do seu ciclo</strong> (primeiro dia de folga ou de trabalho, conforme escolhido acima).</p>
-                </div>
-
-                <!-- Preview -->
-                <div class="modal-section">
-                    <label class="modal-label">Preview do ciclo</label>
-                    <div class="cycle-preview" id="cyclePreview"></div>
-                </div>
-
-            </div>
-            <div class="modal-footer">
-                <button class="modal-cancel" onclick="closeEscalaModal()">Cancelar</button>
-                <button class="modal-save" onclick="saveEscala()">💾 Salvar Escala</button>
-            </div>
+    <aside class="side">
+      <!-- STATUS + CONTAGEM -->
+      <section class="status" id="statusBox">
+        <div class="st-top">
+          <div class="st-ico" id="stIco"></div>
+          <div class="st-txt"><b id="stTitle">Carregando...</b><span id="stDetail"></span></div>
         </div>
+        <div class="cnt-title" id="cntTitle"></div>
+        <div class="cnt" id="cnt"></div>
+      </section>
+
+      <!-- DIA SELECIONADO -->
+      <section class="card" id="dayCard">
+        <div class="ph">
+          <div class="ph-t"><small id="dayKicker">Dia selecionado</small><b id="dayTitle"></b></div>
+          <span class="chip" id="dayChip"></span>
+        </div>
+        <div class="pb">
+          <div class="dopts" id="dayOpts"></div>
+          <div class="xtimes off" id="xTimes">
+            <div class="fld"><label>Entrada</label><input type="text" class="inp hm" id="xStart" disabled inputmode="numeric" maxlength="5" placeholder="13:00" autocomplete="off" oninput="maskHM(this)" onchange="onExtraTime('x')" onkeydown="if(event.key==='Enter')this.blur()"></div>
+            <div class="fld"><label>Saída</label><input type="text" class="inp hm" id="xEnd" disabled inputmode="numeric" maxlength="5" placeholder="15:30" autocomplete="off" oninput="maskHM(this)" onchange="onExtraTime('x')" onkeydown="if(event.key==='Enter')this.blur()"></div>
+            <div class="fld"><label>Total</label><input type="text" class="inp hm ro" id="xHrs" readonly tabindex="-1" placeholder="--:--" title="Calculado: da entrada até a saída"></div>
+          </div>
+          <div>
+            <div class="note-row"><span class="ml"><i class="ic" data-ic="note"></i>Nota do dia</span><button class="lnk" onclick="clearNote('noteTa')"><i class="ic" data-ic="x"></i>Limpar</button></div>
+            <textarea class="note" id="noteTa" placeholder="Anotação para este dia..." oninput="onNote('noteTa')" onfocus="noteFocus(this)" onblur="_noteSession=false"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- RESUMO DO MÊS -->
+      <section class="card" id="sumCard">
+        <div class="sum">
+          <div class="sum-t" id="sumTitle">Resumo do mês</div>
+          <div class="stats" id="stats"></div>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<!-- MODAL ESCALA -->
+<div class="ov" id="escalaModal" onclick="if(event.target===this)closeModal('escalaModal')">
+  <div class="mbox">
+    <div class="mh"><span><i class="ic" data-ic="gear"></i>Configurar Escala</span><button class="mx" onclick="closeModal('escalaModal')"><i class="ic" data-ic="x"></i></button></div>
+    <div class="mb">
+      <div class="ms">
+        <label class="ml">Modo de escala</label>
+        <div class="g3" id="presets">
+          <button class="opt" data-t="3" data-f="1">3×1<span>3 trab / 1 folga</span></button>
+          <button class="opt" data-t="4" data-f="2">4×2<span>4 trab / 2 folga</span></button>
+          <button class="opt" data-t="5" data-f="1">5×1<span>5 trab / 1 folga</span></button>
+          <button class="opt" data-t="5" data-f="2">5×2<span>5 trab / 2 folga</span></button>
+          <button class="opt" data-t="6" data-f="2">6×2<span>6 trab / 2 folga</span></button>
+          <button class="opt dash" data-custom="1"><i class="ic" data-ic="note"></i>Custom<span>personalizado</span></button>
+        </div>
+      </div>
+      <div class="ms" id="customSec" style="display:none">
+        <label class="ml">Personalizado</label>
+        <div class="g2">
+          <div class="fld"><label>Dias de trabalho</label><input type="number" class="inp" id="inT" min="1" max="28" value="4"></div>
+          <div class="fld"><label>Dias de folga</label><input type="number" class="inp" id="inF" min="0" max="28" value="2"></div>
+        </div>
+      </div>
+      <div class="ms">
+        <label class="ml">Início do ciclo com</label>
+        <div class="g2">
+          <button class="opt" id="ordF" onclick="setOrder('folga')"><i class="ic" data-ic="folga"></i>Folga primeiro</button>
+          <button class="opt" id="ordT" onclick="setOrder('trabalho')"><i class="ic" data-ic="work"></i>Trabalho primeiro</button>
+        </div>
+      </div>
+      <div class="ms">
+        <label class="ml">Horário do turno</label>
+        <div class="g2">
+          <div class="fld"><label>Entrada</label><input type="time" class="inp" id="inStart"></div>
+          <div class="fld"><label>Saída</label><input type="time" class="inp" id="inEnd"></div>
+        </div>
+      </div>
+      <div class="ms">
+        <label class="ml">Primeiro dia do ciclo (data real)</label>
+        <input type="date" class="inp" id="inDate">
+        <p class="hint">Este dia deve ser o <b>1º dia do seu ciclo</b> (primeira folga ou primeiro trabalho, conforme escolhido acima).</p>
+      </div>
+      <div class="ms">
+        <label class="ml">Preview do ciclo</label>
+        <div class="preview" id="preview"></div>
+      </div>
     </div>
-
-    <script>
-        // ==========================================
-        // ESCALA DE TRABALHO - EMANUEL
-        // ==========================================
-        // 
-        // Este código calcula automaticamente sua escala
-        // baseado na data atual do computador
-        //
-        // COMO EDITAR SEU CICLO:
-        // 1. Encontre a seção "CONFIGURAÇÃO DA ESCALA" abaixo
-        // 2. Altere START_DATE para a data do seu primeiro dia do ciclo (folga)
-        // 3. Modifique o CYCLE com seus dias de trabalho/folga (padrão 4x2)
-        //
-        // Formato de horário: 0-24 (0 = meia-noite, 12 = meio-dia)
-        // ==========================================
-        
-        // ==========================================
-        // CONFIGURAÇÃO DA ESCALA — carregada do localStorage
-        // ==========================================
-
-        const ESCALA_DEFAULT = {
-            trabalho: 4,
-            folga: 2,
-            cycleOrder: 'folga',   // 'folga' = folgas primeiro | 'trabalho' = trabalho primeiro
-            startDate: '2026-08-01',
-            startHH: '13',
-            startMM: '00',
-            endHH: '22',
-            endMM: '48'
-        };
-
-        function loadEscalaConfig() {
-            const saved = localStorage.getItem('escala_config');
-            return saved ? Object.assign({}, ESCALA_DEFAULT, JSON.parse(saved)) : Object.assign({}, ESCALA_DEFAULT);
-        }
-
-        function buildCycle(cfg) {
-            const startH = parseInt(cfg.startHH) + parseInt(cfg.startMM) / 60;
-            const endH   = parseInt(cfg.endHH)   + parseInt(cfg.endMM)   / 60;
-            const cycle  = [];
-            if (cfg.cycleOrder === 'folga') {
-                for (let i = 0; i < cfg.folga;    i++) cycle.push({ shifts: [], type: 'folga' });
-                for (let i = 0; i < cfg.trabalho; i++) cycle.push({ shifts: [{ start: startH, end: endH }], type: 'trabalho' });
-            } else {
-                for (let i = 0; i < cfg.trabalho; i++) cycle.push({ shifts: [{ start: startH, end: endH }], type: 'trabalho' });
-                for (let i = 0; i < cfg.folga;    i++) cycle.push({ shifts: [], type: 'folga' });
-            }
-            return cycle;
-        }
-
-        let escalaConfig = loadEscalaConfig();
-        let START_DATE   = new Date(escalaConfig.startDate + 'T00:00:00');
-        let CYCLE        = buildCycle(escalaConfig);
-        const CYCLE_LEN  = () => CYCLE.length;
-
-        const DAYS_OF_WEEK = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
-        const MONTHS = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
-                       'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
-
-        // ── MODAL ────────────────────────────────────────────
-        let _cycleOrder = 'folga';
-
-        function openEscalaModal() {
-            const cfg = loadEscalaConfig();
-            _cycleOrder = cfg.cycleOrder;
-
-            // Preencher campos
-            document.getElementById('inputStartDate').value = cfg.startDate;
-            document.getElementById('inputStart').value = `${String(cfg.startHH).padStart(2,'0')}:${String(cfg.startMM).padStart(2,'0')}`;
-            document.getElementById('inputEnd').value   = `${String(cfg.endHH).padStart(2,'0')}:${String(cfg.endMM).padStart(2,'0')}`;
-            document.getElementById('inputTrabalho').value = cfg.trabalho;
-            document.getElementById('inputFolga').value    = cfg.folga;
-
-            // Marcar preset ativo
-            document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
-            const match = [...document.querySelectorAll('.preset-btn[data-trabalho]')]
-                .find(b => +b.dataset.trabalho === cfg.trabalho && +b.dataset.folga === cfg.folga);
-            if (match) match.classList.add('active');
-            else document.querySelector('.preset-btn.custom').classList.add('active');
-
-            // Mostrar/ocultar custom
-            document.getElementById('customSection').style.display =
-                match ? 'none' : 'block';
-
-            // Ordem do ciclo
-            setCycleOrder(_cycleOrder, false);
-
-            updateCyclePreview();
-            document.getElementById('escalaModal').classList.add('open');
-        }
-
-        function closeEscalaModal(e) {
-            if (e && e.target !== document.getElementById('escalaModal')) return;
-            document.getElementById('escalaModal').classList.remove('open');
-        }
-
-        function applyPreset(btn) {
-            document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            document.getElementById('inputTrabalho').value = btn.dataset.trabalho;
-            document.getElementById('inputFolga').value    = btn.dataset.folga;
-            document.getElementById('customSection').style.display = 'none';
-            updateCyclePreview();
-        }
-
-        function applyCustom() {
-            document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
-            document.querySelector('.preset-btn.custom').classList.add('active');
-            document.getElementById('customSection').style.display = 'block';
-            updateCyclePreview();
-        }
-
-        function setCycleOrder(order, update = true) {
-            _cycleOrder = order;
-            document.getElementById('orderFolgaFirst').classList.toggle('active', order === 'folga');
-            document.getElementById('orderTrabalhoFirst').classList.toggle('active', order === 'trabalho');
-            if (update) updateCyclePreview();
-        }
-
-        function updateCyclePreview() {
-            const t = parseInt(document.getElementById('inputTrabalho').value) || 0;
-            const f = parseInt(document.getElementById('inputFolga').value)    || 0;
-            let pills = [];
-            const seq = _cycleOrder === 'folga'
-                ? [...Array(f).fill('folga'), ...Array(t).fill('trabalho')]
-                : [...Array(t).fill('trabalho'), ...Array(f).fill('folga')];
-            seq.forEach((type, i) => {
-                const label = type === 'folga' ? '🏖️ F' : `🏢 ${i+1}`;
-                pills.push(`<span class="cycle-pill ${type}">${label}</span>`);
-            });
-            document.getElementById('cyclePreview').innerHTML =
-                pills.join('') + `<span style="font-size:0.78em;color:#aaa;margin-left:4px;align-self:center;">× repetição</span>`;
-        }
-
-        // Listeners de input para atualizar preview ao vivo
-        ['inputTrabalho','inputFolga'].forEach(id => {
-            document.addEventListener('DOMContentLoaded', () => {
-                document.getElementById(id).addEventListener('input', updateCyclePreview);
-            });
-        });
-
-        function saveEscala() {
-            const startParts = document.getElementById('inputStart').value.split(':');
-            const endParts   = document.getElementById('inputEnd').value.split(':');
-            const cfg = {
-                trabalho:   parseInt(document.getElementById('inputTrabalho').value),
-                folga:      parseInt(document.getElementById('inputFolga').value),
-                cycleOrder: _cycleOrder,
-                startDate:  document.getElementById('inputStartDate').value,
-                startHH:    startParts[0],
-                startMM:    startParts[1],
-                endHH:      endParts[0],
-                endMM:      endParts[1]
-            };
-            localStorage.setItem('escala_config', JSON.stringify(cfg));
-            escalaConfig = cfg;
-            START_DATE   = new Date(cfg.startDate + 'T00:00:00');
-            CYCLE        = buildCycle(cfg);
-            document.getElementById('escalaModal').classList.remove('open');
-            // Re-renderiza tudo
-            updateStatus();
-            if (isMonthView) updateMonthSchedule();
-            else updateWeekSchedule();
-        }
-
-        // Estado da visualização — persiste entre sessões
-        let currentViewDate = new Date();
-        let isMonthView = localStorage.getItem('escala_isMonthView') === 'true';
-
-        // Dia selecionado (para realce e sticky note)
-        let selectedDateKey = dateKey(new Date()); // "YYYY-MM-DD"
-
-        function dateKey(d) {
-            return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-        }
-
-        // ── STICKY NOTE ──────────────────────────────────────
-        function loadNote(key) {
-            const ta = document.getElementById('stickyTextarea');
-            ta.value = localStorage.getItem('nota_' + key) || '';
-            ta._currentKey = key;
-        }
-
-        let _saveTimer = null;
-        function saveNote() {
-            const ta = document.getElementById('stickyTextarea');
-            if (!ta._currentKey) return;
-            if (ta.value.trim()) {
-                localStorage.setItem('nota_' + ta._currentKey, ta.value);
-            } else {
-                localStorage.removeItem('nota_' + ta._currentKey);
-            }
-            // Re-renderiza ícone no calendário com debounce (não interrompe digitação)
-            clearTimeout(_saveTimer);
-            _saveTimer = setTimeout(() => {
-                if (isMonthView) updateMonthSchedule();
-                else updateWeekSchedule();
-            }, 600);
-        }
-
-        function clearNote() {
-            const ta = document.getElementById('stickyTextarea');
-            ta.value = '';
-            if (ta._currentKey) localStorage.removeItem('nota_' + ta._currentKey);
-            if (isMonthView) updateMonthSchedule();
-            else updateWeekSchedule();
-        }
-
-        function updateStickyForDate(d) {
-            const key = dateKey(d);
-            selectedDateKey = key;
-            const label = `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
-            document.getElementById('stickyTitle').textContent = `📝 Nota — ${label}`;
-            loadNote(key);
-        }
-
-        // ── REALCE DO DIA SELECIONADO ─────────────────────────
-        function highlightSelected() {
-            // Remove realces anteriores
-            document.querySelectorAll('.calendar-day.selected, .day-item.selected')
-                    .forEach(el => el.classList.remove('selected'));
-
-            // Marca no calendário mensal
-            const monthDays = document.querySelectorAll('#monthSchedule .calendar-day');
-            monthDays.forEach(el => {
-                if (el.dataset.datekey === selectedDateKey) el.classList.add('selected');
-            });
-
-            // Marca na lista de ciclo
-            const weekItems = document.querySelectorAll('#weekSchedule .day-item');
-            weekItems.forEach(el => {
-                if (el.dataset.datekey === selectedDateKey) el.classList.add('selected');
-            });
-        }
-
-        // Formatar horário como XX:XX (aceita horas fracionadas, ex: 22.8 = 22:48)
-        function formatTime(hour) {
-            let h = Math.floor(hour);
-            let m = Math.round((hour - h) * 60);
-            if (m === 60) { m = 0; h += 1; }
-            if (h === 24) h = 0; // Meia-noite
-            return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
-        }
-
-        // Aplica um horário fracionado (ex: 22.8) em um objeto Date
-        function setDateHours(date, hour) {
-            let h = Math.floor(hour);
-            let m = Math.round((hour - h) * 60);
-            if (m === 60) { m = 0; h += 1; }
-            date.setHours(h === 24 ? 0 : h, m, 0, 0);
-            return date;
-        }
-
-        // Formatar range de horário
-        function formatTimeRange(start, end) {
-            return formatTime(start) + '-' + formatTime(end);
-        }
-
-        function getCycleDay(date) {
-            const diffTime = date - START_DATE;
-            const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-            const cyclePosition = ((diffDays % 6) + 6) % 6;
-            return CYCLE[cyclePosition];
-        }
-
-        function formatDate(date) {
-            const day = date.getDate();
-            const month = MONTHS[date.getMonth()];
-            const weekDay = DAYS_OF_WEEK[date.getDay()];
-            return `${weekDay}, ${day} de ${month}`;
-        }
-
-        function isWorkingNow(date, cycleDay) {
-            if (!cycleDay.shifts || cycleDay.shifts.length === 0) return null;
-            
-            const hours = date.getHours();
-            const minutes = date.getMinutes();
-            const currentTime = hours + minutes / 60;
-
-            for (let shift of cycleDay.shifts) {
-                if (currentTime >= shift.start && currentTime < shift.end) {
-                    return shift;
-                }
-            }
-            return null;
-        }
-
-        function getNextShift(date) {
-            let checkDate = new Date(date);
-            let daysChecked = 0;
-            
-            // Procurar próximo turno nos próximos 7 dias
-            while (daysChecked < 7) {
-                const cycleDay = getCycleDay(checkDate);
-                const hours = checkDate.getHours();
-                const minutes = checkDate.getMinutes();
-                const currentTime = hours + minutes / 60;
-
-                if (cycleDay.shifts && cycleDay.shifts.length > 0) {
-                    for (let shift of cycleDay.shifts) {
-                        const shiftDate = new Date(checkDate);
-                        setDateHours(shiftDate, shift.start);
-                        
-                        if (shiftDate > date) {
-                            return { date: shiftDate, shift: shift };
-                        }
-                    }
-                }
-                
-                checkDate.setDate(checkDate.getDate() + 1);
-                checkDate.setHours(0, 0, 0, 0);
-                daysChecked++;
-            }
-            
-            return null;
-        }
-
-        function updateCountdown(targetDate) {
-            const now = new Date();
-            const diff = targetDate - now;
-
-            if (diff <= 0) {
-                document.getElementById('countdownCard').style.display = 'none';
-                return;
-            }
-
-            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-
-            let html = '';
-            if (days > 0) {
-                html += `<div class="time-box"><span class="time-number">${days}</span><span class="time-label">dias</span></div>`;
-            }
-            html += `
-                <div class="time-box"><span class="time-number">${hours}</span><span class="time-label">horas</span></div>
-                <div class="time-box"><span class="time-number">${minutes}</span><span class="time-label">min</span></div>
-                <div class="time-box"><span class="time-number">${seconds}</span><span class="time-label">seg</span></div>
-            `;
-
-            document.getElementById('countdownTimer').innerHTML = html;
-        }
-
-        function updateStatus() {
-            const now = new Date();
-            const cycleDay = getCycleDay(now);
-            
-            document.getElementById('currentDate').textContent = formatDate(now);
-
-            const currentShift = isWorkingNow(now, cycleDay);
-            const statusCard = document.getElementById('statusCard');
-            
-            if (currentShift) {
-                statusCard.className = 'status working';
-                document.getElementById('statusIcon').textContent = '🏢';
-                document.getElementById('statusText').textContent = 'TRABALHANDO AGORA';
-                document.getElementById('statusDetail').textContent = `Turno: ${formatTimeRange(currentShift.start, currentShift.end)}`;
-                
-                // Mostrar quando termina o turno atual
-                const endTime = new Date(now);
-                setDateHours(endTime, currentShift.end);
-                const timeLeft = Math.floor((endTime - now) / (1000 * 60));
-                
-                document.getElementById('countdownTitle').textContent = 'Turno termina em:';
-                updateCountdown(endTime);
-            } else if (!cycleDay.shifts || cycleDay.shifts.length === 0) {
-                statusCard.className = 'status folga';
-                document.getElementById('statusIcon').textContent = '🏖️';
-                document.getElementById('statusText').textContent = 'FOLGA';
-                document.getElementById('statusDetail').textContent = 'Aproveite seu descanso!';
-                
-                const nextShift = getNextShift(now);
-                if (nextShift) {
-                    const nextDate = nextShift.date;
-                    const dateStr = `${String(nextDate.getDate()).padStart(2, '0')}/${String(nextDate.getMonth() + 1).padStart(2, '0')}`;
-                    const timeStr = formatTimeRange(nextShift.shift.start, nextShift.shift.end);
-                    document.getElementById('countdownTitle').textContent = `Próximo turno: ${dateStr} às ${formatTime(nextShift.shift.start)}`;
-                    updateCountdown(nextShift.date);
-                }
-            } else {
-                statusCard.className = 'status next-shift';
-                document.getElementById('statusIcon').textContent = '⏳';
-                document.getElementById('statusText').textContent = 'DIA DE TRABALHO';
-                
-                const nextShift = getNextShift(now);
-                if (nextShift) {
-                    const nextDate = nextShift.date;
-                    const dateStr = `${String(nextDate.getDate()).padStart(2, '0')}/${String(nextDate.getMonth() + 1).padStart(2, '0')}`;
-                    const timeStr = formatTimeRange(nextShift.shift.start, nextShift.shift.end);
-                    
-                    // Verificar se é hoje
-                    if (nextDate.toDateString() === now.toDateString()) {
-                        document.getElementById('statusDetail').textContent = `Próximo turno: HOJE às ${formatTime(nextShift.shift.start)}`;
-                        document.getElementById('countdownTitle').textContent = `Entra às ${formatTime(nextShift.shift.start)}:`;
-                    } else {
-                        document.getElementById('statusDetail').textContent = `Próximo turno: ${dateStr} às ${formatTime(nextShift.shift.start)}`;
-                        document.getElementById('countdownTitle').textContent = `Próximo turno em:`;
-                    }
-                    updateCountdown(nextShift.date);
-                }
-            }
-        }
-
-        function updateWeekSchedule() {
-            const viewDate = new Date(currentViewDate);
-            let html = '';
-            
-            // Mostrar 6 dias (1 ciclo completo) a partir da data de visualização
-            for (let i = 0; i < 6; i++) {
-                const checkDate = new Date(viewDate);
-                checkDate.setDate(checkDate.getDate() + i);
-                const cycleDay = getCycleDay(checkDate);
-                
-                const today = new Date();
-                const isToday = checkDate.toDateString() === today.toDateString();
-                const isFolga = !cycleDay.shifts || cycleDay.shifts.length === 0;
-                
-                let dayClass = 'day-item';
-                if (isToday) dayClass += ' today';
-                if (isFolga && !isToday) dayClass += ' folga';
-                
-                // Formato brasileiro: DD/MM
-                const dateStr = `${String(checkDate.getDate()).padStart(2, '0')}/${String(checkDate.getMonth() + 1).padStart(2, '0')}`;
-                const weekDay = DAYS_OF_WEEK[checkDate.getDay()];
-                
-                let shiftsHtml = '';
-                if (isFolga) {
-                    shiftsHtml = '<span class="shift-tag folga">FOLGA 🏖️</span>';
-                } else if (cycleDay.shifts.length > 1) {
-                    shiftsHtml = '<span class="shift-tag duplo">TURNO DUPLO ⚠️</span>';
-                }
-
-                const dk = dateKey(checkDate);
-                const hasNote = !!localStorage.getItem('nota_' + dk);
-                const noteIcon = hasNote ? '<span class="note-dot">📌</span>' : '';
-
-                html += `
-                    <div class="${dayClass}" data-datekey="${dk}" onclick="selectDay(new Date(${checkDate.getFullYear()},${checkDate.getMonth()},${checkDate.getDate()}))">
-                        <div class="day-header">
-                            <span class="day-date">${weekDay} ${isToday ? '(HOJE)' : ''}</span>
-                            <span style="display:flex;align-items:center;gap:6px;">${dateStr} ${noteIcon}</span>
-                        </div>
-                        <div class="day-shifts">${shiftsHtml}</div>
-                    </div>
-                `;
-            }
-            
-            document.getElementById('weekSchedule').innerHTML = html;
-            highlightSelected();
-            
-            // Atualizar título com o range de datas
-            const startDate = new Date(viewDate);
-            const endDate = new Date(viewDate);
-            endDate.setDate(endDate.getDate() + 5); // 6 dias = 0 a 5
-            
-            const startStr = `${String(startDate.getDate()).padStart(2, '0')}/${String(startDate.getMonth() + 1).padStart(2, '0')}`;
-            const endStr = `${String(endDate.getDate()).padStart(2, '0')}/${String(endDate.getMonth() + 1).padStart(2, '0')}`;
-            
-            document.getElementById('weekTitle').textContent = `📅 ${startStr} a ${endStr}`;
-        }
-
-        // Selecionar um dia (clique no calendário ou botão Dia)
-        function selectDay(d) {
-            saveNote(); // salva nota do dia anterior antes de trocar
-            currentViewDate = new Date(d);
-            updateStickyForDate(d);
-            if (isMonthView) {
-                updateMonthSchedule();
-            } else {
-                updateWeekSchedule();
-            }
-        }
-
-        // Funções de navegação
-        function changeDay(days) {
-            saveNote();
-            currentViewDate.setDate(currentViewDate.getDate() + days);
-            updateStickyForDate(new Date(currentViewDate));
-            if (isMonthView) {
-                updateMonthSchedule();
-            } else {
-                updateWeekSchedule();
-            }
-        }
-
-        function changeWeek(direction) {
-            if (isMonthView) {
-                // Na visão de mês, mover meses completos
-                currentViewDate.setMonth(currentViewDate.getMonth() + direction);
-                updateMonthSchedule();
-            } else {
-                // Na visão de ciclo, mover 6 dias (1 ciclo completo)
-                currentViewDate.setDate(currentViewDate.getDate() + (direction * 6));
-                updateWeekSchedule();
-            }
-        }
-
-        function goToday() {
-            saveNote();
-            currentViewDate = new Date();
-            updateStickyForDate(currentViewDate);
-            if (isMonthView) {
-                updateMonthSchedule();
-            } else {
-                updateWeekSchedule();
-            }
-        }
-
-        function toggleView() {
-            isMonthView = !isMonthView;
-            localStorage.setItem('escala_isMonthView', isMonthView);
-            
-            if (isMonthView) {
-                document.getElementById('weekView').style.display = 'none';
-                document.getElementById('monthView').style.display = 'block';
-                document.getElementById('viewBtnText').textContent = '📋 Ver Próximos Dias';
-                
-                // Mudar texto dos botões para Mês
-                document.getElementById('prevPeriodBtn').innerHTML = '◀◀ Mês';
-                document.getElementById('nextPeriodBtn').innerHTML = 'Mês ▶▶';
-                document.getElementById('prevPeriodBtn').title = 'Mês anterior';
-                document.getElementById('nextPeriodBtn').title = 'Próximo mês';
-                
-                updateMonthSchedule();
-            } else {
-                document.getElementById('weekView').style.display = 'block';
-                document.getElementById('monthView').style.display = 'none';
-                document.getElementById('viewBtnText').textContent = '📅 Ver Calendário';
-                
-                // Mudar texto dos botões para Ciclo
-                document.getElementById('prevPeriodBtn').innerHTML = '◀◀ Ciclo';
-                document.getElementById('nextPeriodBtn').innerHTML = 'Ciclo ▶▶';
-                document.getElementById('prevPeriodBtn').title = 'Ciclo anterior';
-                document.getElementById('nextPeriodBtn').title = 'Próximo ciclo';
-                
-                updateWeekSchedule();
-            }
-        }
-
-        function updateMonthSchedule() {
-            // Usar a data de visualização (permite navegar entre meses)
-            const viewDate = new Date(currentViewDate);
-            const today = new Date();
-            
-            // Primeiro dia do mês da data de visualização
-            // Usar setDate e resetar hora para evitar problemas de timezone
-            const firstDay = new Date(viewDate.getFullYear(), viewDate.getMonth(), 1, 0, 0, 0, 0);
-            const lastDay = new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 0, 23, 59, 59, 999);
-            const totalDays = lastDay.getDate();
-            
-            const monthName = MONTHS[viewDate.getMonth()];
-            const year = viewDate.getFullYear();
-            document.getElementById('monthTitle').textContent = `📅 ${monthName} ${year}`;
-            
-            // Dia da semana do primeiro dia (0 = domingo, 6 = sábado)
-            const firstDayOfWeek = firstDay.getDay();
-            
-            // Debug (remover depois)
-            console.log('=== DEBUG CALENDÁRIO ===');
-            console.log('Mês/Ano:', monthName, year);
-            console.log('Primeiro dia:', firstDay.toLocaleDateString('pt-BR'), '- Dia da semana:', firstDayOfWeek);
-            console.log('Células vazias a criar:', firstDayOfWeek);
-            
-            // Criar cabeçalho dos dias da semana
-            let html = '<div class="calendar-grid">';
-            
-            // Cabeçalhos
-            const dayHeaders = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-            dayHeaders.forEach(day => {
-                html += `<div class="calendar-day-header">${day}</div>`;
-            });
-            
-            // Células vazias antes do primeiro dia
-            for (let i = 0; i < firstDayOfWeek; i++) {
-                html += '<div class="calendar-day other-month"></div>';
-            }
-            
-            // Dias do mês
-            for (let day = 1; day <= totalDays; day++) {
-                const checkDate = new Date(viewDate.getFullYear(), viewDate.getMonth(), day, 12, 0, 0, 0);
-                const cycleDay = getCycleDay(checkDate);
-                
-                const isToday = checkDate.toDateString() === today.toDateString();
-                const isFolga = !cycleDay.shifts || cycleDay.shifts.length === 0;
-                
-                let dayClass = 'calendar-day';
-                if (isToday) dayClass += ' today';
-                if (isFolga && !isToday) dayClass += ' folga';
-
-                const dk = dateKey(checkDate);
-                const hasNote = !!localStorage.getItem('nota_' + dk);
-                const noteIcon = hasNote ? '<span class="note-dot">📌</span>' : '';
-
-                const badgeHtml = isFolga
-                    ? '<div class="calendar-shifts"><span class="shift-tag folga">FOLGA</span></div>'
-                    : '';
-
-                html += `
-                    <div class="${dayClass}" data-datekey="${dk}" onclick="selectDay(new Date(${checkDate.getFullYear()},${checkDate.getMonth()},${day}))">
-                        <div class="cal-day-top">
-                            <span class="calendar-day-number">${day}${isToday ? ' 📍' : ''}</span>
-                            ${noteIcon}
-                        </div>
-                        ${badgeHtml}
-                    </div>
-                `;
-            }
-            
-            html += '</div>';
-            document.getElementById('monthSchedule').innerHTML = html;
-            highlightSelected();
-        }
-
-        function init() {
-            updateStatus();
-
-            // Sticky note — inicializar com hoje
-            updateStickyForDate(new Date());
-
-            // Auto-save da nota ao digitar
-            document.getElementById('stickyTextarea').addEventListener('input', saveNote);
-
-            // Restaurar modo salvo
-            if (isMonthView) {
-                document.getElementById('weekView').style.display = 'none';
-                document.getElementById('monthView').style.display = 'block';
-                document.getElementById('viewBtnText').textContent = '📋 Ver Próximos Dias';
-                document.getElementById('prevPeriodBtn').innerHTML = '◀◀ Mês';
-                document.getElementById('nextPeriodBtn').innerHTML = 'Mês ▶▶';
-                updateMonthSchedule();
-            } else {
-                updateWeekSchedule();
-            }
-
-            // Atualizar a cada segundo
-            setInterval(() => { updateStatus(); }, 1000);
-
-            // Atualizar schedule a cada minuto
-            setInterval(() => {
-                if (isMonthView) updateMonthSchedule();
-                else updateWeekSchedule();
-            }, 60000);
-        }
-
-        // Iniciar quando a página carregar
-        window.addEventListener('DOMContentLoaded', init);
-    </script>
+    <div class="mf">
+      <button class="btn" onclick="closeModal('escalaModal')">Cancelar</button>
+      <button class="btn pri" onclick="saveEscala()"><i class="ic" data-ic="save"></i>Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL TEMA -->
+<div class="ov" id="themeModal" onclick="if(event.target===this)closeModal('themeModal')">
+  <div class="mbox">
+    <div class="mh"><span><i class="ic" data-ic="palette"></i>Tema</span><button class="mx" onclick="closeModal('themeModal')"><i class="ic" data-ic="x"></i></button></div>
+    <div class="mb">
+      <div class="ms">
+        <label class="ml">Aparência</label>
+        <div class="g2">
+          <button class="opt" id="modeLight" onclick="setMode('light')"><i class="ic" data-ic="sun"></i>Claro</button>
+          <button class="opt" id="modeDark" onclick="setMode('dark')"><i class="ic" data-ic="moon"></i>Escuro</button>
+        </div>
+      </div>
+      <div class="ms">
+        <label class="ml">Ícones (pasta icons/)</label>
+        <div class="g2">
+          <button class="opt" id="icSvg" onclick="setIconFmt('svg')">SVG<span>icons/svg</span></button>
+          <button class="opt" id="icPng" onclick="setIconFmt('png')">PNG<span>icons/png</span></button>
+          <button class="opt" id="icTema" onclick="setIconTint('tema')">Cor do tema<span>pinta o ícone</span></button>
+          <button class="opt" id="icOrig" onclick="setIconTint('original')">Cor original<span>como no arquivo</span></button>
+        </div>
+      </div>
+      <div class="ms">
+        <label class="ml">Cor do tipo Pokémon</label>
+        <div class="themes" id="themeList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL LIMPAR TUDO -->
+<div class="ov" id="clearModal" onclick="if(event.target===this)closeModal('clearModal')">
+  <div class="mbox" style="max-width:400px">
+    <div class="mh"><span><i class="ic" data-ic="trash"></i>Limpar tudo?</span><button class="mx" onclick="closeModal('clearModal')"><i class="ic" data-ic="x"></i></button></div>
+    <div class="mb">
+      <p class="hint" style="font-size:.9em;color:var(--text)">Isto vai apagar <b>todas</b> as marcações e notas de todos os meses:</p>
+      <div class="stats" id="clearStats"></div>
+      <p class="hint">A configuração da escala e o tema não mudam. Se se arrepender, dá para voltar com o botão <b>Desfazer</b> enquanto a página estiver aberta.</p>
+    </div>
+    <div class="mf">
+      <button class="btn" onclick="closeModal('clearModal')">Cancelar</button>
+      <button class="btn danger" id="clearOk" onclick="clearAll()"><i class="ic" data-ic="trash"></i>Limpar tudo</button>
+    </div>
+  </div>
+</div>
+
+<!-- MENU DO DIA -->
+<div class="dm-bg" id="dmBg" onclick="closeDayMenu()"></div>
+<div class="dmenu" id="dayMenu"></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ==========================================
+// ESCALA DE TRABALHO - EMANUEL
+// Tudo salvo no navegador (localStorage):
+//   escala_config  → configuração da escala
+//   escala_extras  → dias marcados de extra {AAAA-MM-DD: {start, end}}
+//   nota_AAAA-MM-DD → nota de cada dia
+//   escala_tema / escala_modo / escala_view → aparência
+// ==========================================
+
+const pad = n => String(n).padStart(2, '0');
+// ── ÍCONES SVG (herdam a cor via currentColor) ──────
+const ICONS = {
+  palette:'<circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.8-1.7 1.7-1.7h2c3 0 5.5-2.5 5.5-5.5C22 6 17.5 2 12 2z"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  left:'<path d="m15 18-6-6 6-6"/>', right:'<path d="m9 18 6-6-6-6"/>',
+  home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
+  cal:'<rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
+  cycle:'<path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/>',
+  bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/>',
+  swap:'<path d="M7 4 3 8l4 4"/><path d="M3 8h14"/><path d="m17 12 4 4-4 4"/><path d="M21 16H7"/>',
+  bh:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>',
+  work:'<rect x="4" y="2.5" width="16" height="19" rx="2"/><path d="M9.5 21.5v-4h5v4M8.5 7h.01M12 7h.01M15.5 7h.01M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M15.5 14.5h.01"/>',
+  folga:'<path d="M22 12a10 10 0 0 0-20 0Z"/><path d="M12 12v8a2 2 0 0 0 4 0"/><path d="M12 2v1"/>',
+  hourglass:'<path d="M6 2h12M6 22h12M7 2c0 5 5 6 5 10s-5 5-5 10M17 2c0 5-5 6-5 10s5 5 5 10"/>',
+  trash:'<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14"/><path d="M10 11v6M14 11v6"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+  check:'<path d="m5 12 5 5 9-10"/>',
+  note:'<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  save:'<path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8M7 21v-7h10v7"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  fire:'<path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-9-1 2-2 3-3 3 0-2-1-4-3-6 0 4-4 6-4 12 0 4 3 7 7 7z"/>',
+  drop:'<path d="M12 2.5S5 10 5 15a7 7 0 0 0 14 0c0-5-7-12.5-7-12.5z"/>',
+  leaf:'<path d="M11 20A7 7 0 0 1 4 13c0-6 6-10 16-10 0 10-4 17-9 17z"/><path d="M4 21c3-6 7-9 11-11"/>',
+  eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  snow:'<path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M9 4l3 2 3-2M9 20l3-2 3 2"/>',
+  dragon:'<path d="M12 2 4 8l2 12 6 2 6-2 2-12z"/><path d="M12 2v20M4 8l8 4 8-4"/>',
+  ghost:'<path d="M5 21V10a7 7 0 0 1 14 0v11l-2.3-2-2.3 2-2.4-2-2.4 2-2.3-2z"/><path d="M9.5 10h.01M14.5 10h.01"/>',
+  sparkle:'<path d="m12 3 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="m19 15 .8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
+  fist:'<path d="M6 13V8a2 2 0 0 1 4 0v3M10 11V6a2 2 0 0 1 4 0v5M14 11V7a2 2 0 0 1 4 0v7a7 7 0 0 1-7 7h-1a6 6 0 0 1-4-2"/>',
+  skull:'<circle cx="12" cy="10" r="7"/><path d="M9 17v4h6v-4M9.5 10h.01M14.5 10h.01"/>',
+  mountain:'<path d="m3 20 6-11 4 6 3-4 5 9z"/>',
+  feather:'<path d="M20 4C10 4 5 10 5 19"/><path d="M20 4c0 8-5 12-11 12"/><path d="m5 19-2 2"/>',
+  bug:'<rect x="8" y="7" width="8" height="13" rx="4"/><path d="M12 7V4M9 4l1.5 2M15 4l-1.5 2M8 12H4M20 12h-4M8 16l-3 2M16 16l3 2"/>',
+  rock:'<path d="M4 16 7 7l6-3 6 5 2 8-6 3H8z"/><path d="m7 7 5 4 7-2M12 11v9"/>',
+  star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  ball:'<circle cx="12" cy="12" r="9"/><path d="M3 12h6M15 12h6"/><circle cx="12" cy="12" r="3"/>'
+};
+// Os ícones vêm da pasta icons/ (troque os .svg por outros com o MESMO nome).
+// Se um arquivo não existir, usa o desenho embutido abaixo (ICONS) como reserva.
+//   icons/svg/<nome>.svg   e   icons/png/<nome>.png   (tipos em .../tipos/<tipo>)
+// Formato escolhido na tela de Tema. Se faltar no formato escolhido, tenta o outro;
+// se faltar nos dois, usa o desenho embutido.
+const ICON_FILES = {
+  home:'hoje', cal:'calendario', cycle:'ciclo', bolt:'extra', swap:'troca', bh:'folga_bh',
+  folga:'folga', work:'trabalho', hourglass:'aguardando', check:'encerrado', gear:'configurar',
+  palette:'tema', undo:'desfazer', trash:'limpar_tudo', info:'info_dia', x:'fechar', note:'nota', save:'salvar',
+  left:'seta_esquerda', right:'seta_direita', sun:'modo_claro', moon:'modo_escuro'
+};
+let ICON_FMT = 'svg', ICON_TINT = 'tema';   // lidos do navegador no início (loadIconPrefs)
+function loadIconPrefs() { ICON_FMT = LS.get('escala_icone_fmt', 'svg'); ICON_TINT = LS.get('escala_icone_cor', 'tema'); }
+// PNG sempre com as cores originais; SVG pinta na cor do tema (a menos que escolha "Cor original")
+const icRaw = fmt => fmt === 'png' || ICON_TINT === 'original';
+const icPath = (file, fmt) => `icons/${fmt}/${file}.${fmt}`;
+const icInline = n => `<svg class="svg" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ICONS.ball}</svg>`;
+const ic = (n, fb) => {
+  const file = ICON_FILES[n] || n;
+  return `<span class="svg icf ${icRaw(ICON_FMT) ? 'raw' : ''}" data-fb="${fb || n}" data-file="${file}"><img src="${icPath(file, ICON_FMT)}" alt="" draggable="false" onerror="icFallback(this)"></span>`;
+};
+function icFallback(img) {
+  const sp = img.parentNode; if (!sp) return;
+  if (!img.dataset.alt) {                       // tenta o outro formato
+    img.dataset.alt = 1;
+    const other = ICON_FMT === 'svg' ? 'png' : 'svg';
+    sp.classList.toggle('raw', icRaw(other));
+    img.src = icPath(sp.dataset.file, other);
+    return;
+  }
+  sp.outerHTML = icInline(sp.dataset.fb);        // desenho embutido
+}
+function setIconFmt(f)  { ICON_FMT = f;  LS.set('escala_icone_fmt', f);  redrawIcons(); }
+function setIconTint(t) { ICON_TINT = t; LS.set('escala_icone_cor', t); redrawIcons(); }
+function redrawIcons() {
+  hydrateIcons();
+  const sti = document.getElementById('stIco'); if (sti) sti.dataset.n = '';
+  renderAll(); renderThemeList(); updateIconOpts();
+}
+function updateIconOpts() {
+  [['icSvg', ICON_FMT === 'svg'], ['icPng', ICON_FMT === 'png'], ['icTema', !icRaw(ICON_FMT)], ['icOrig', icRaw(ICON_FMT)]]
+    .forEach(([id, on]) => { const b = document.getElementById(id); if (b) b.classList.toggle('on', on); });
+  // em PNG a cor é sempre a original do arquivo
+  ['icTema', 'icOrig'].forEach(id => { const b = document.getElementById(id); if (b) b.disabled = ICON_FMT === 'png'; });
+}
+function hydrateIcons(root = document) { root.querySelectorAll('[data-ic]').forEach(el => el.innerHTML = ic(el.dataset.ic)); }
+
+const DIAS   = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const DIAS_C = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const MESES  = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const MS_DIA = 86400000;
+
+const LS = {
+  get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
+  set(k, v)        { try { localStorage.setItem(k, v); } catch (e) {} },
+  del(k)           { try { localStorage.removeItem(k); } catch (e) {} }
+};
+
+// ── TEMAS (cores dos tipos Pokémon) ─────────────────
+const TEMAS = [
+  { id:'fogo',     nome:'Fogo',     c:'#EE8130', ink:'#fff',    ico:'fire' },
+  { id:'agua',     nome:'Água',     c:'#4F7FE8', ink:'#fff',    ico:'drop' },
+  { id:'planta',   nome:'Planta',   c:'#5BAE38', ink:'#fff',    ico:'leaf' },
+  { id:'eletrico', nome:'Elétrico', c:'#F7D02C', ink:'#3a2f00', ico:'bolt' },
+  { id:'psiquico', nome:'Psíquico', c:'#F95587', ink:'#fff',    ico:'eye' },
+  { id:'gelo',     nome:'Gelo',     c:'#4FC3BF', ink:'#06302f', ico:'snow' },
+  { id:'dragao',   nome:'Dragão',   c:'#6F35FC', ink:'#fff',    ico:'dragon' },
+  { id:'fantasma', nome:'Fantasma', c:'#735797', ink:'#fff',    ico:'ghost' },
+  { id:'fada',     nome:'Fada',     c:'#D685AD', ink:'#fff',    ico:'sparkle' },
+  { id:'lutador',  nome:'Lutador',  c:'#C22E28', ink:'#fff',    ico:'fist' },
+  { id:'venenoso', nome:'Venenoso', c:'#A33EA1', ink:'#fff',    ico:'skull' },
+  { id:'terra',    nome:'Terra',    c:'#C9A03F', ink:'#fff',    ico:'mountain' },
+  { id:'voador',   nome:'Voador',   c:'#8F76E8', ink:'#fff',    ico:'feather' },
+  { id:'inseto',   nome:'Inseto',   c:'#8FA516', ink:'#fff',    ico:'bug' },
+  { id:'pedra',    nome:'Pedra',    c:'#A8922E', ink:'#fff',    ico:'rock' },
+  { id:'sombrio',  nome:'Sombrio',  c:'#705746', ink:'#fff',    ico:'moon' },
+  { id:'aco',      nome:'Aço',      c:'#7C8AA5', ink:'#fff',    ico:'gear' },
+  { id:'normal',   nome:'Normal',   c:'#9A9970', ink:'#fff',    ico:'star' }
+];
+
+function applyTheme(id) {
+  const t = TEMAS.find(x => x.id === id) || TEMAS.find(x => x.id === 'dragao');
+  const r = document.documentElement.style;
+  r.setProperty('--acc', t.c);
+  r.setProperty('--acc-ink', t.ink);
+  document.getElementById('metaTheme').setAttribute('content', t.c);
+  LS.set('escala_tema', t.id);
+  renderThemeList();
+}
+function setMode(m) {
+  document.documentElement.dataset.mode = m;
+  LS.set('escala_modo', m);
+  document.getElementById('modeLight').classList.toggle('on', m === 'light');
+  document.getElementById('modeDark').classList.toggle('on', m === 'dark');
+}
+function renderThemeList() {
+  const cur = LS.get('escala_tema', 'dragao');
+  document.getElementById('themeList').innerHTML = TEMAS.map(t =>
+    `<button class="th ${t.id === cur ? 'on' : ''}" onclick="applyTheme('${t.id}')">
+       <i style="background:${t.c};color:${t.ink}">${ic('tipos/' + t.id, t.ico)}</i>${t.nome}</button>`).join('');
+}
+function openTheme() {
+  renderThemeList();
+  setMode(document.documentElement.dataset.mode || 'light');
+  updateIconOpts();
+  document.getElementById('themeModal').classList.add('open');
+}
+
+// ── CONFIGURAÇÃO DA ESCALA ─────────────────────────
+const ESCALA_DEFAULT = {
+  trabalho: 4, folga: 2, cycleOrder: 'folga', startDate: '2026-08-01',
+  startHH: '13', startMM: '00', endHH: '22', endMM: '48',
+  extraStart: '', extraEnd: ''
+};
+function loadCfg() {
+  let s = null;
+  try { s = JSON.parse(LS.get('escala_config') || 'null'); } catch (e) {}
+  return Object.assign({}, ESCALA_DEFAULT, s || {});
+}
+function buildCycle(c) {
+  const W = Array(Math.max(1, +c.trabalho || 1)).fill('trabalho');
+  const F = Array(Math.max(0, +c.folga || 0)).fill('folga');
+  return c.cycleOrder === 'folga' ? [...F, ...W] : [...W, ...F];
+}
+let cfg = loadCfg(), START_DATE, CYCLE;
+function applyCfg() {
+  START_DATE = new Date(cfg.startDate + 'T00:00:00');
+  CYCLE = buildCycle(cfg);
+}
+const shiftStart = () => `${pad(cfg.startHH)}:${pad(cfg.startMM)}`;
+const shiftEnd   = () => `${pad(cfg.endHH)}:${pad(cfg.endMM)}`;
+const xDefStart  = () => cfg.extraStart || shiftStart();
+const xDefEnd    = () => cfg.extraEnd   || shiftEnd();
+
+// ── EXTRAS ─────────────────────────────────────────
+let EXTRAS = {};
+try { EXTRAS = JSON.parse(LS.get('escala_extras') || '{}') || {}; } catch (e) { EXTRAS = {}; }
+const saveExtras = () => LS.set('escala_extras', JSON.stringify(EXTRAS));
+
+// ── MARCAÇÕES DO DIA (troca / folga BH) ────────────
+// escala_marcas → {AAAA-MM-DD: 'troca' | 'bh'}
+let MARCAS = {};
+try { MARCAS = JSON.parse(LS.get('escala_marcas') || '{}') || {}; } catch (e) { MARCAS = {}; }
+const saveMarcas = () => LS.set('escala_marcas', JSON.stringify(MARCAS));
+const getMark = k => EXTRAS[k] ? 'extra' : (MARCAS[k] || 'normal');
+const OPCOES = {
+  normal: { ico:'cal', nome:'Normal',   cor:'var(--acc)'   },
+  extra:  { ico:'bolt', nome:'Extra',    cor:'var(--extra)' },
+  troca:  { ico:'swap', nome:'Troca',    cor:'var(--troca)' },
+  bh:     { ico:'bh', nome:'Folga BH', cor:'var(--bh)'    }
+};
+
+// ── DATAS ──────────────────────────────────────────
+const dayOnly  = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const addDays  = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const dateKey  = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const keyDate  = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const ddmm     = d => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
+const sameDay  = (a, b) => a.toDateString() === b.toDateString();
+const diffDays = (a, b) => Math.round((dayOnly(a) - dayOnly(b)) / MS_DIA);
+function cyclePos(d) { const L = CYCLE.length; return ((diffDays(d, START_DATE) % L) + L) % L; }
+const baseType   = d => CYCLE[cyclePos(d)];
+// Tipo efetivo do dia: troca inverte, folga BH vira folga
+function dayType(d) {
+  const b = baseType(d), m = MARCAS[dateKey(d)];
+  if (m === 'troca') return b === 'folga' ? 'trabalho' : 'folga';
+  if (m === 'bh') return 'folga';
+  return b;
+}
+const cycleStart = d => addDays(dayOnly(d), -cyclePos(d));
+
+function atTime(day, hhmm) { const [h, m] = hhmm.split(':').map(Number); const x = dayOnly(day); x.setHours(h, m, 0, 0); return x; }
+// Intervalo de horário; se a saída for antes da entrada, termina no dia seguinte
+function interval(day, s, e, kind) {
+  const a = atTime(day, s); let b = atTime(day, e);
+  if (b <= a) b = addDays(b, 1);
+  return { start: a, end: b, kind, s, e };
+}
+function intervalsFor(day) {
+  const out = [];
+  if (dayType(day) === 'trabalho') out.push(interval(day, shiftStart(), shiftEnd(), 'turno'));
+  const ex = EXTRAS[dateKey(day)];
+  if (ex) out.push(interval(day, ex.start, ex.end, 'extra'));
+  return out;
+}
+const hoursOf = (s, e) => { const i = interval(new Date(), s, e); return (i.end - i.start) / 3600000; };
+// Minutos da extra: o valor definido pela pessoa tem prioridade
+const exMin = ex => ex.min != null ? ex.min : Math.round(hoursOf(ex.start, ex.end) * 60);
+// Aceita "2", "2:30", "2h30", "2h", "45m", "2,5" ou "2.5"
+function parseDur(txt) {
+  const t = String(txt).trim().toLowerCase().replace(/\s+/g, '');
+  let m;
+  if ((m = t.match(/^(\d{1,2})(?:[:h](\d{1,2})?m?)?$/))) return +m[1] * 60 + (+m[2] || 0);
+  if ((m = t.match(/^(\d{1,3})m(in)?$/))) return +m[1];
+  if ((m = t.match(/^(\d{1,2})[.,](\d+)h?$/))) return Math.round(parseFloat(m[1] + '.' + m[2]) * 60);
+  return null;
+}
+// Máscara ao digitar: só números, os dois pontos entram sozinhos (1330 → 13:30)
+function maskHM(el) {
+  const d = el.value.replace(/\D/g, '').slice(0, 4);
+  el.value = d.length > 2 ? d.slice(0, 2) + ':' + d.slice(2) : d;
+}
+// Normaliza: "9" → 09:00 · "930" → 09:30 · "1330" → 13:30 · "13:3" → 13:30
+function normHM(v) {
+  const t = String(v || '').trim(); if (!t) return null;
+  let h, m;
+  if (t.includes(':')) { [h, m] = t.split(':'); m = (m || '0').padEnd(2, '0'); }
+  else { const d = t.replace(/\D/g, ''); if (!d) return null;
+    if (d.length <= 2) { h = d; m = '0'; } else if (d.length === 3) { h = d[0]; m = d.slice(1); } else { h = d.slice(0, 2); m = d.slice(2, 4); } }
+  h = +h; m = +m;
+  if (isNaN(h) || isNaN(m) || h > 23 || m > 59) return null;
+  return `${pad(h)}:${pad(m)}`;
+}
+const fmtHM = min => `${pad(Math.floor(min / 60))}:${pad(min % 60)}`;
+function addMin(hhmm, min) {
+  const [h, mm] = hhmm.split(':').map(Number), t = ((h * 60 + mm + min) % 1440 + 1440) % 1440;
+  return `${pad(Math.floor(t / 60))}:${pad(t % 60)}`;
+}
+const fmtH = h => { const t = Math.round(h * 60); return `${Math.floor(t / 60)}h${pad(t % 60)}`; };
+
+// ── ESTADO DA TELA ─────────────────────────────────
+let selected    = dayOnly(new Date());
+let viewMonth   = new Date(selected.getFullYear(), selected.getMonth(), 1);
+let cycleAnchor = null;
+let view        = 'mes';   // só o modo calendário
+let xmode       = false;
+let todayKey    = dateKey(new Date());
+
+// ── STATUS + CONTAGEM ──────────────────────────────
+function renderStatus() {
+  const now = new Date(), today = dayOnly(now);
+  document.getElementById('currentDate').textContent = window.innerWidth > 760
+    ? `${DIAS[now.getDay()]}, ${now.getDate()} de ${MESES[now.getMonth()]} de ${now.getFullYear()}`
+    : `${DIAS_C[now.getDay()]}, ${now.getDate()} de ${MESES[now.getMonth()]}`;
+
+  let current = null, next = null;
+  for (let i = -1; i <= 45; i++) {
+    for (const iv of intervalsFor(addDays(today, i))) {
+      if (now >= iv.start && now < iv.end && (!current || iv.kind === 'extra')) current = iv;
+      if (iv.start > now && (!next || iv.start < next.start)) next = iv;
+    }
+  }
+  const todayIvs = intervalsFor(today);
+  const pendingToday = todayIvs.filter(iv => iv.start > now);
+  let cls = '', ico, title, detail, cTitle = '', target = null;
+
+  if (current) {
+    const isX = current.kind === 'extra';
+    cls = isX ? 'extra' : ''; ico = isX ? 'bolt' : 'work';
+    title = isX ? 'NA EXTRA AGORA' : 'TRABALHANDO AGORA';
+    detail = `${isX ? 'Extra' : 'Turno'}: ${current.s} – ${current.e}`;
+    cTitle = 'Termina em:'; target = current.end;
+  } else {
+    if (pendingToday.length) {
+      const p = pendingToday[0], isX = p.kind === 'extra';
+      cls = isX ? 'extra' : ''; ico = isX ? 'bolt' : 'hourglass';
+      title = isX ? 'EXTRA HOJE' : 'DIA DE TRABALHO';
+      detail = `Entra hoje às ${p.s}`;
+    } else if (todayIvs.length) {
+      cls = ''; ico = 'check'; title = 'EXPEDIENTE ENCERRADO'; detail = 'Descanse, até o próximo!';
+    } else {
+      const mk = MARCAS[dateKey(today)];
+      cls = 'folga'; ico = mk === 'bh' ? 'bh' : 'folga';
+      title = mk === 'bh' ? 'FOLGA BH' : mk === 'troca' ? 'FOLGA (TROCA)' : 'FOLGA';
+      detail = 'Aproveite seu descanso!';
+    }
+    if (next) {
+      const lbl = next.kind === 'extra' ? 'Próxima extra' : 'Próximo turno';
+      const quando = sameDay(next.start, now) ? 'hoje' : `${DIAS_C[next.start.getDay()]} ${ddmm(next.start)}`;
+      cTitle = `${lbl}: ${quando} às ${next.s}`; target = next.start;
+    } else cTitle = 'Nenhum turno nos próximos dias';
+  }
+
+  document.getElementById('statusBox').className = 'status ' + cls;
+  const sti = document.getElementById('stIco');
+  if (sti.dataset.n !== ico) { sti.dataset.n = ico; sti.innerHTML = ic(ico); }
+  document.getElementById('stTitle').textContent = title;
+  document.getElementById('stDetail').textContent = detail;
+  document.getElementById('cntTitle').textContent = cTitle;
+
+  const box = document.getElementById('cnt');
+  if (!target) { box.innerHTML = ''; return; }
+  const diff = Math.max(0, target - now);
+  const v = [Math.floor(diff / MS_DIA), Math.floor(diff % MS_DIA / 3600000), Math.floor(diff % 3600000 / 60000), Math.floor(diff % 60000 / 1000)];
+  const l = ['dias', 'horas', 'min', 'seg'];
+  box.innerHTML = v.map((n, i) => `<div class="tb"><b>${pad(n)}</b><small>${l[i]}</small></div>`).join('');
+}
+
+// ── CALENDÁRIO ─────────────────────────────────────
+function renderCalendar() {
+  if (view === 'mes') renderMonth(); else renderCycle();
+}
+
+// ── FILTRO PELA LEGENDA (um por vez) ───────────────
+let legFilter = null;
+const LEG_COR = { hoje:'var(--acc)', folga:'var(--folga)', extra:'var(--extra)', troca:'var(--troca)', bh:'var(--bh)', nota:'var(--acc)' };
+const LEG_ICO = { hoje:'home', folga:'folga', extra:'bolt', troca:'swap', bh:'bh', nota:'note' };
+const LEG_NOME = { hoje:'Hoje', folga:'Folga', extra:'Extra', troca:'Troca', bh:'Folga BH', nota:'Nota' };
+function legMatch(d, f) {
+  const k = dateKey(d);
+  if (f === 'hoje')  return sameDay(d, new Date());
+  if (f === 'folga') return baseType(d) === 'folga';
+  if (f === 'extra') return !!EXTRAS[k];
+  if (f === 'troca') return MARCAS[k] === 'troca';
+  if (f === 'bh')    return MARCAS[k] === 'bh';
+  if (f === 'nota')  return !!LS.get('nota_' + k);
+  return false;
+}
+function setLegFilter(f) {
+  legFilter = legFilter === f ? null : f;        // clicar de novo desliga
+  if (legFilter === 'hoje') { selected = dayOnly(new Date()); viewMonth = new Date(selected.getFullYear(), selected.getMonth(), 1); renderDay(); renderSummary(); }
+  document.documentElement.style.setProperty('--hitc', legFilter ? LEG_COR[legFilter] : 'var(--acc)');
+  renderCalendar(); updateLegend();
+  if (legFilter) {
+    const y = viewMonth.getFullYear(), m = viewMonth.getMonth(), n = new Date(y, m + 1, 0).getDate();
+    let c = 0; for (let i = 1; i <= n; i++) if (legMatch(new Date(y, m, i), legFilter)) c++;
+    toast(`Mostrando ${LEG_NOME[legFilter]}: ${c} dia${c === 1 ? '' : 's'} em ${MESES[m]}`);
+  }
+}
+function updateLegend() {
+  const lg = document.getElementById('legend'); if (!lg) return;
+  lg.classList.toggle('filtering', !!legFilter);
+  lg.querySelectorAll('.lg').forEach(b => b.classList.toggle('on', b.dataset.f === legFilter));
+}
+
+function renderMonth() {
+  const y = viewMonth.getFullYear(), m = viewMonth.getMonth();
+  document.getElementById('calTitle').textContent = `${MESES[m]} ${y}`;
+  const first = new Date(y, m, 1), gridStart = addDays(first, -first.getDay());
+  const cells = Math.ceil((first.getDay() + new Date(y, m + 1, 0).getDate()) / 7) * 7;
+  const today = new Date();
+
+  let html = '<div class="wk">' + DIAS_C.map(d => `<div>${d}</div>`).join('') + '</div><div class="grid">';
+  for (let i = 0; i < cells; i++) {
+    const d = addDays(gridStart, i), k = dateKey(d);
+    const folga = baseType(d) === 'folga', mk = getMark(k), note = !!LS.get('nota_' + k);
+    const c = ['cd', d.getMonth() !== m && 'out', folga && 'folga',
+               mk === 'extra' && 'extra', mk === 'troca' && 'troca', mk === 'bh' && 'bh',
+               sameDay(d, today) && 'today', sameDay(d, selected) && 'sel',
+               legFilter && (legMatch(d, legFilter) ? 'hit' : 'dim')].filter(Boolean).join(' ');
+    // dia com qualquer informação: ícone genérico igual para todos.
+    // Com um botão da legenda destacado, os dias que batem com ele trocam
+    // para o ícone específico daquele botão (extra, troca, BH, nota...).
+    let mark = '';
+    if (legFilter && legMatch(d, legFilter)) {
+      mark = `<span class="cdi spec" style="color:${LEG_COR[legFilter]}">${ic(LEG_ICO[legFilter])}</span>`;
+    } else if (mk !== 'normal' || note) {
+      mark = `<span class="cdi" style="color:var(--acc)">${ic('info')}</span>`;
+    }
+    html += `<button class="${c}" data-k="${k}">
+      <span class="n">${d.getDate()}</span>${mark}
+    </button>`;
+  }
+  document.getElementById('calBody').innerHTML = html + '</div>';
+}
+
+function renderCycle() {
+  if (!cycleAnchor) cycleAnchor = cycleStart(selected);
+  const L = CYCLE.length, today = new Date();
+  document.getElementById('calTitle').textContent = `Ciclo ${ddmm(cycleAnchor)} a ${ddmm(addDays(cycleAnchor, L - 1))}`;
+  let html = '<div class="cyc">';
+  for (let i = 0; i < L; i++) {
+    const d = addDays(cycleAnchor, i), k = dateKey(d);
+    const folga = baseType(d) === 'folga', ex = EXTRAS[k], mk = getMark(k), note = !!LS.get('nota_' + k);
+    const c = ['cr', folga && 'folga', ex && 'extra', mk === 'troca' && 'troca', mk === 'bh' && 'bh',
+               sameDay(d, today) && 'today', sameDay(d, selected) && 'sel'].filter(Boolean).join(' ');
+    let base = folga ? '<span class="chip f">FOLGA</span>' : `<span class="chip">${shiftStart()}–${shiftEnd()}</span>`;
+    if (mk === 'bh') base = `<span class="chip b">${ic('bh')} FOLGA BH</span>`;
+    const xc = ex ? `<span class="chip x">${ic('bolt')} ${ex.start}–${ex.end}</span>`
+             : mk === 'troca' ? `<span class="chip t">${ic('swap')} TROCA · ${folga ? 'TRABALHA' : 'FOLGA'}</span>` : '';
+    html += `<button class="${c}" data-k="${k}">
+      <span class="cr-wd">${DIAS[d.getDay()]}<small>${ddmm(d)}</small></span>
+      <span class="cr-dt">${ddmm(d)}</span>
+      <span class="cr-tags">${base}${xc}</span>
+      ${note ? '<span class="pin"></span>' : '<span></span>'}
+    </button>`;
+  }
+  document.getElementById('calBody').innerHTML = html + '</div>';
+}
+
+// ── PAINEL DO DIA ──────────────────────────────────
+function renderDay() {
+  const d = selected, k = dateKey(d), folga = dayType(d) === 'folga', ex = EXTRAS[k], mk = getMark(k);
+  document.getElementById('dayKicker').textContent = sameDay(d, new Date()) ? 'Hoje' : 'Dia selecionado';
+  document.getElementById('dayTitle').textContent = `${DIAS[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]}`;
+  const chip = document.getElementById('dayChip');
+  if (mk === 'bh')         { chip.className = 'chip b'; chip.textContent = 'FOLGA BH'; }
+  else if (mk === 'troca') { chip.className = 'chip t'; chip.textContent = baseType(d) === 'folga' ? 'FOLGA → TRABALHA' : 'TRABALHO → FOLGA'; }
+  else { chip.className = 'chip' + (folga ? ' f' : ''); chip.textContent = folga ? 'FOLGA' : `TURNO ${shiftStart()}–${shiftEnd()}`; }
+  document.getElementById('dayOpts').innerHTML = Object.entries(OPCOES).map(([o, op]) =>
+    `<button class="dopt ${mk === o ? 'on' : ''}" data-o="${o}" ${optDisabled(d, o) ? 'disabled' : ''}
+       onclick="openDayMenu('${k}');draftMark('${o}')">${ic(op.ico)}${op.nome}</button>`).join('');
+  fillExtra('x', ex);
+  const ta = document.getElementById('noteTa');
+  ta.value = LS.get('nota_' + k, '');
+  ta.placeholder = `Anotação para ${ddmm(d)}...`;
+}
+
+// ── RESUMO DO MÊS ──────────────────────────────────
+function renderSummary() {
+  const y = viewMonth.getFullYear(), m = viewMonth.getMonth(), n = new Date(y, m + 1, 0).getDate();
+  let trab = 0, folg = 0, xs = [], hrs = 0, marks = [];
+  for (let i = 1; i <= n; i++) {
+    const d = new Date(y, m, i), k = dateKey(d), mk = getMark(k);
+    if (dayType(d) === 'folga') folg++; else trab++;
+    if (EXTRAS[k]) { xs.push(d); hrs += exMin(EXTRAS[k]) / 60; }
+    if (mk !== 'normal') marks.push([d, mk]);
+  }
+  document.getElementById('sumTitle').textContent = `Resumo de ${MESES[m]}`;
+  document.getElementById('stats').innerHTML = `
+    <div class="stat"><b>${trab}</b><small>Trabalho</small></div>
+    <div class="stat f"><b>${folg}</b><small>Folgas</small></div>
+    <div class="stat x"><b>${xs.length}</b><small>Extras</small></div>
+    <div class="stat x"><b>${fmtH(hrs)}</b><small>Horas extra</small></div>`;
+}
+
+function renderAll() { renderCalendar(); renderDay(); renderSummary(); renderStatus(); }
+// Preenche os campos de extra (painel 'x' ou popup 'pm'); sem extra ficam desativados
+function fillExtra(p, ex) {
+  const box = document.getElementById(p + 'Times'); if (!box) return;
+  box.classList.toggle('off', !ex);
+  ['Start', 'End'].forEach(f => document.getElementById(p + f).disabled = !ex);
+  document.getElementById(p + 'Start').value = ex ? ex.start : '';
+  document.getElementById(p + 'End').value   = ex ? ex.end : '';
+  document.getElementById(p + 'Hrs').value   = ex ? fmtHM(exMin(ex)) : '';
+}
+
+// ── AÇÕES ──────────────────────────────────────────
+function selectDay(d) {
+  selected = dayOnly(d);
+  viewMonth = new Date(selected.getFullYear(), selected.getMonth(), 1);
+  cycleAnchor = cycleStart(selected);
+  renderCalendar(); renderDay(); renderSummary();
+}
+function onTap(k, el) {
+  if (xmode) { toggleExtra(k); selectDay(keyDate(k)); return; }
+  selectDay(keyDate(k));
+  openDayMenu(k);
+}
+
+// ── MENU DE OPÇÕES DO DIA ──────────────────────────
+// Folga BH só faz sentido em dia de trabalho da escala
+const optDisabled = (d, o) => o === 'bh' && baseType(d) === 'folga';
+function optDesc(d, o) {
+  const b = baseType(d);
+  if (o === 'normal') return b === 'folga' ? 'Folga da escala' : `Turno ${shiftStart()}–${shiftEnd()}`;
+  if (o === 'extra')  return 'Trabalhar a mais (você define o horário)';
+  if (o === 'troca')  return b === 'folga' ? 'Folga vira dia de trabalho' : 'Trabalho vira folga';
+  return b === 'folga' ? 'Já é folga na escala' : 'Folga usando banco de horas';
+}
+// O popup trabalha num RASCUNHO: nada muda até clicar em Salvar
+let DRAFT = null;
+const DIAS_LONGO = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+function openDayMenu(k) {
+  const ex = EXTRAS[k];
+  // extra nova começa em branco: a pessoa digita a entrada e a saída daquele dia
+  DRAFT = { k, orig: getMark(k), pick: null, mark: getMark(k), start: ex ? ex.start : '', end: ex ? ex.end : '', min: ex ? exMin(ex) : null, note: LS.get('nota_' + k, '') };
+  document.getElementById('dayMenu').classList.add('open');
+  document.getElementById('dmBg').classList.add('open');
+  drawDayMenu();
+}
+function drawDayMenu() {
+  const D = DRAFT, d = keyDate(D.k), b = baseType(d), cur = D.orig, pick = D.pick;
+  const sitOf = m => ({ normal: b === 'folga' ? 'FOLGA' : 'TRABALHO', extra: 'EXTRA', troca: b === 'folga' ? 'TROCA · TRABALHA' : 'TROCA · FOLGA', bh: 'FOLGA BH' }[m]);
+  const corOf = m => m === 'normal' ? 'var(--acc)' : OPCOES[m].cor, inkOf = m => m === 'normal' ? 'var(--acc-ink)' : '#fff';
+  const escala = b === 'folga' ? 'Escala: folga' : `Escala: turno das ${shiftStart()} às ${shiftEnd()}`;
+  // chip = situação salva hoje; card = alteração escolhida (só aparece ao clicar numa opção)
+  const sit = sitOf(cur), cor = corOf(cur), ink = inkOf(cur);
+  const isX = D.mark === 'extra';
+  // aba (estilo guia do navegador): sempre visível, colada no topo e alinhada à esquerda da caixa
+  const mk = D.mark;
+  const tabNome = mk === 'normal' ? (b === 'folga' ? 'Folga' : 'Trabalho') : OPCOES[mk].nome;
+  const card = `<div class="chg-wrap" style="--c:${corOf(mk)};--ci:${inkOf(mk)}" title="${mk !== cur ? `${sit} → ${sitOf(mk)}` : 'Situação atual: ' + sit}">
+      <div class="chg" ${mk !== cur ? 'data-new' : ''}>${tabNome}</div></div>`;
+  const hm = (id, val, ph, fn) => `<input type="text" class="inp hm" id="${id}" value="${val}" placeholder="${ph}" inputmode="numeric" maxlength="5"
+      autocomplete="off" ${isX ? '' : 'disabled'} oninput="maskHM(this)" onblur="${fn}" onkeydown="if(event.key==='Enter')this.blur()">`;
+  const menu = document.getElementById('dayMenu');
+  menu.innerHTML = `${card}<div class="dm-box tabbed" style="--c:${corOf(mk)}">
+    <div class="dm-top">
+      <div class="dm-ht"><b>${DIAS_LONGO[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()].toLowerCase()}</b>
+        <div class="dm-sub"><span class="chip" style="background:${cor};color:${ink}">${sit}</span><small>${escala}</small></div></div>
+      <button class="mx" onclick="closeDayMenu()" title="Fechar">${ic('x')}</button>
+    </div>
+    <div class="dopts dm-opts">${Object.entries(OPCOES).filter(([o]) => o !== 'normal').map(([o, op]) =>
+      `<button class="dopt ${mk === o ? 'on' : ''}" data-o="${o}" ${optDisabled(d, o) ? 'disabled' : ''} title="${optDesc(d, o)}"
+         onclick="draftMark('${o}')">${ic(op.ico)}${op.nome}</button>`).join('')}</div>
+    <div class="xtimes ${isX ? '' : 'off'}">
+      <div class="fld"><label>Entrada</label>${hm('pmStart', D.start, '13:00', "draftTime('start',this)")}</div>
+      <div class="fld"><label>Saída</label>${hm('pmEnd', D.end, '15:30', "draftTime('end',this)")}</div>
+      <div class="fld"><label>Total</label><input type="text" class="inp hm ro" id="pmHrs" value="${isX && D.min != null ? fmtHM(D.min) : ''}" placeholder="--:--" readonly tabindex="-1" title="Calculado: da entrada até a saída"></div>
+    </div>
+    <div>
+      <div class="note-row"><span class="ml">${ic('note')}Nota do dia</span><button class="lnk" onclick="draftClearNote()">${ic('x')}Limpar</button></div>
+      <textarea class="note" id="pmNote" placeholder="Anotação para ${ddmm(d)}..." oninput="DRAFT.note=this.value"></textarea>
+    </div>
+    <div class="dm-foot">
+      <button class="btn" onclick="closeDayMenu()">Cancelar</button>
+      <button class="btn pri" onclick="saveDayMenu()">${ic('save')}Salvar</button>
+    </div></div>`;
+  document.getElementById('pmNote').value = D.note;
+}
+// clicar alterna: escolhe a opção (destaca) ou, clicando de novo, desfaz a escolha
+// botões alternáveis: clicar liga a opção; clicar de novo desliga (dia volta ao normal da escala)
+function draftMark(o) {
+  if (!DRAFT) return;
+  DRAFT.mark = DRAFT.mark === o ? 'normal' : o;
+  DRAFT.pick = DRAFT.mark;
+  drawDayMenu();
+  if (DRAFT.mark === 'extra' && !DRAFT.start) { const st = document.getElementById('pmStart'); if (st) st.focus(); }
+}
+function draftClearNote() { DRAFT.note = ''; document.getElementById('pmNote').value = ''; }
+// Entrada/Saída recalculam o total; o Total recalcula a saída
+function draftTime(field, el) {
+  if (!DRAFT) return;
+  if (!el.value.trim()) { DRAFT[field] = ''; }               // pode deixar em branco
+  else {
+    const v = normHM(el.value);
+    if (!v) { el.value = DRAFT[field]; toast('Use o formato HH:MM'); return; }
+    el.value = DRAFT[field] = v;
+  }
+  DRAFT.min = DRAFT.start && DRAFT.end ? Math.round(hoursOf(DRAFT.start, DRAFT.end) * 60) : null;
+  const h = document.getElementById('pmHrs');
+  if (h) h.value = DRAFT.min != null ? fmtHM(DRAFT.min) : '';
+}
+function saveDayMenu() {
+  const D = DRAFT; if (!D) return;
+  const k = D.k, ex = EXTRAS[k], note = D.note.trim() ? D.note : '';
+  if (D.mark === 'extra' && (!D.start || !D.end)) {
+    toast('Preencha a entrada e a saída da extra');
+    document.getElementById(D.start ? 'pmEnd' : 'pmStart').focus();
+    return;
+  }
+  const changed = D.mark !== getMark(k) || note !== LS.get('nota_' + k, '') ||
+    (D.mark === 'extra' && (!ex || ex.start !== D.start || ex.end !== D.end || exMin(ex) !== D.min));
+  if (changed) {
+    pushUndo(`Dia ${ddmm(keyDate(k))}`, k);
+    delete MARCAS[k]; delete EXTRAS[k];
+    if (D.mark === 'extra') EXTRAS[k] = { start: D.start, end: D.end, min: D.min };
+    else if (D.mark === 'troca' || D.mark === 'bh') MARCAS[k] = D.mark;
+    if (note) LS.set('nota_' + k, note); else LS.del('nota_' + k);
+    saveExtras(); saveMarcas();
+    toast(`${ic('save')} ${ddmm(keyDate(k))} salvo`);
+  }
+  closeDayMenu(); renderAll();
+}
+function closeDayMenu() {
+  DRAFT = null;
+  document.getElementById('dayMenu').classList.remove('open');
+  document.getElementById('dmBg').classList.remove('open');
+}
+function setMark(k, o) {
+  if (getMark(k) === o) return;
+  pushUndo(`${OPCOES[o].nome} em ${ddmm(keyDate(k))}`, k);
+  delete MARCAS[k];
+  const hadEx = EXTRAS[k]; delete EXTRAS[k];
+  if (o === 'extra') EXTRAS[k] = hadEx || { start: xDefStart(), end: xDefEnd() };
+  else if (o === 'troca' || o === 'bh') MARCAS[k] = o;
+  saveExtras(); saveMarcas();
+  toast(`${ic(OPCOES[o].ico)} ${o === 'normal' ? 'Dia normal' : OPCOES[o].nome} · ${ddmm(keyDate(k))}`);
+  renderAll();
+}
+function nav(dir) {
+  if (view === 'mes') viewMonth = new Date(viewMonth.getFullYear(), viewMonth.getMonth() + dir, 1);
+  else cycleAnchor = addDays(cycleAnchor || cycleStart(selected), dir * CYCLE.length);
+  renderCalendar(); renderSummary();
+}
+function goToday() { selectDay(new Date()); }
+function setView(v) { view = v; LS.set('escala_view', v); cycleAnchor = cycleStart(selected); viewMonth = new Date(selected.getFullYear(), selected.getMonth(), 1); renderCalendar(); renderSummary(); }
+function toggleXmode() {
+  xmode = !xmode; renderCalendar();
+  toast(xmode ? ic('bolt') + ' Modo extra ligado — toque nos dias' : 'Modo extra desligado');
+}
+function toggleExtra(k) {
+  pushUndo(`Extra em ${ddmm(keyDate(k))}`, k);
+  if (EXTRAS[k]) { delete EXTRAS[k]; toast(`Extra removida · ${ddmm(keyDate(k))}`); }
+  else { delete MARCAS[k]; saveMarcas(); EXTRAS[k] = { start: xDefStart(), end: xDefEnd() }; toast(`${ic('bolt')} Extra marcada · ${ddmm(keyDate(k))}`); }
+  saveExtras(); renderStatus();
+}
+function onExtraTime(p = 'x') {
+  const k = dateKey(selected); if (!EXTRAS[k]) return;
+  const s = normHM(document.getElementById(p + 'Start').value), e = normHM(document.getElementById(p + 'End').value);
+  if (!s || !e) { toast('Horário inválido — use HH:MM'); fillExtra(p, EXTRAS[k]); return; }
+  pushUndo(`Horário da extra ${ddmm(selected)}`, k);
+  EXTRAS[k] = { start: s, end: e, min: Math.round(hoursOf(s, e) * 60) }; saveExtras();
+  syncExtraViews();
+}
+function syncExtraViews() {
+  const ex = EXTRAS[dateKey(selected)];
+  fillExtra('x', ex); fillExtra('pm', ex);
+  renderCalendar(); renderSummary(); renderStatus();
+}
+// Pessoa digita as horas: a saída é ajustada a partir da entrada
+function onExtraHours(p = 'x') {
+  let k = dateKey(selected), ex = EXTRAS[k]; if (!ex) return;
+  const inp = document.getElementById(p + 'Hrs'), min = parseDur(inp.value);
+  if (min == null || min <= 0 || min > 1440) { inp.value = fmtHM(exMin(ex)); toast('Horas inválidas — use HH:MM'); return; }
+  if (min === exMin(ex)) { inp.value = fmtHM(min); return; }
+  pushUndo(`Horas da extra ${ddmm(selected)}`, k);
+  ex = EXTRAS[k]; ex.min = min; ex.end = addMin(ex.start, min); saveExtras();
+  syncExtraViews();
+}
+// ── DESFAZER ───────────────────────────────────────
+// Guarda uma "foto" de extras, marcações, escala e da nota do dia afetado
+const UNDO = []; const UNDO_MAX = 40;
+let _noteSession = false, _noteBefore = '';
+function pushUndo(label, k = null, noteVal) {
+  UNDO.push({
+    label, k,
+    extras: JSON.stringify(EXTRAS), marcas: JSON.stringify(MARCAS), cfg: JSON.stringify(cfg),
+    note: k ? (noteVal !== undefined ? noteVal : LS.get('nota_' + k, '')) : null,
+    notesAll: noteVal && typeof noteVal === 'object' ? noteVal : null
+  });
+  if (UNDO.length > UNDO_MAX) UNDO.shift();
+  updateUndoBtn();
+}
+function updateUndoBtn() {
+  const b = document.getElementById('undoBtn'), n = UNDO.length;
+  b.disabled = !n;
+  b.title = n ? `Desfazer: ${UNDO[n - 1].label} (Ctrl+Z)` : 'Nada para desfazer';
+  document.getElementById('undoCount').textContent = n > 9 ? '9+' : n;
+}
+function undo() {
+  const u = UNDO.pop(); if (!u) return;
+  EXTRAS = JSON.parse(u.extras); MARCAS = JSON.parse(u.marcas); cfg = JSON.parse(u.cfg);
+  saveExtras(); saveMarcas(); LS.set('escala_config', JSON.stringify(cfg)); applyCfg();
+  if (u.k) { if (u.note) LS.set('nota_' + u.k, u.note); else LS.del('nota_' + u.k); }
+  if (u.notesAll) Object.entries(u.notesAll).forEach(([k, v]) => LS.set('nota_' + k, v));
+  _noteSession = false;
+  closeDayMenu();
+  if (u.k) selectDay(keyDate(u.k)); else cycleAnchor = cycleStart(selected);
+  renderAll(); updateUndoBtn();
+  toast(`${ic('undo')} Desfeito: ${u.label}`);
+}
+
+function noteFocus(ta) { _noteSession = false; _noteBefore = ta.value; }
+// ── LIMPAR TUDO (com confirmação) ──────────────────
+function allNotes() {
+  const out = {};
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('nota_')) out[k.slice(5)] = localStorage.getItem(k); } } catch (e) {}
+  return out;
+}
+function openClearAll() {
+  closeDayMenu();
+  const m = Object.values(MARCAS), nNotas = Object.keys(allNotes()).length, nX = Object.keys(EXTRAS).length;
+  const nT = m.filter(v => v === 'troca').length, nB = m.filter(v => v === 'bh').length;
+  document.getElementById('clearStats').innerHTML = `
+    <div class="stat x"><b>${nX}</b><small>Extras</small></div>
+    <div class="stat" style="background:var(--troca-soft)"><b>${nT}</b><small>Trocas</small></div>
+    <div class="stat" style="background:var(--bh-soft)"><b>${nB}</b><small>Folgas BH</small></div>
+    <div class="stat"><b>${nNotas}</b><small>Notas</small></div>`;
+  document.getElementById('clearOk').disabled = !(nX + nT + nB + nNotas);
+  document.getElementById('clearModal').classList.add('open');
+}
+function clearAll() {
+  const notes = allNotes();
+  pushUndo('Limpar tudo', null, notes);
+  EXTRAS = {}; MARCAS = {}; saveExtras(); saveMarcas();
+  Object.keys(notes).forEach(k => LS.del('nota_' + k));
+  closeModal('clearModal'); renderAll();
+  toast(`${ic('trash')} Tudo limpo — use Desfazer se precisar`);
+}
+
+function onNote(src = 'noteTa') {
+  if (!_noteSession) { _noteSession = true; pushUndo(`Nota de ${ddmm(selected)}`, dateKey(selected), _noteBefore); }
+  const k = dateKey(selected), v = document.getElementById(src).value;
+  if (v.trim()) LS.set('nota_' + k, v); else LS.del('nota_' + k);
+  const other = document.getElementById(src === 'noteTa' ? 'pmNote' : 'noteTa');
+  if (other) other.value = v;
+  renderCalendar();
+}
+function clearNote(src = 'noteTa') {
+  const ta = document.getElementById(src); if (!ta || !ta.value) return;
+  _noteSession = false; _noteBefore = ta.value;
+  ta.value = ''; onNote(src); _noteSession = false;
+}
+
+let _tt = null;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.innerHTML = msg; t.classList.add('show');
+  clearTimeout(_tt); _tt = setTimeout(() => t.classList.remove('show'), 1600);
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// ── MODAL ESCALA ───────────────────────────────────
+let _order = 'folga';
+function openEscala() {
+  _order = cfg.cycleOrder;
+  document.getElementById('inDate').value   = cfg.startDate;
+  document.getElementById('inStart').value  = shiftStart();
+  document.getElementById('inEnd').value    = shiftEnd();
+  document.getElementById('inT').value = cfg.trabalho;
+  document.getElementById('inF').value = cfg.folga;
+  const match = [...document.querySelectorAll('#presets [data-t]')].find(b => +b.dataset.t === +cfg.trabalho && +b.dataset.f === +cfg.folga);
+  markPreset(match || document.querySelector('#presets [data-custom]'));
+  setOrder(_order);
+  document.getElementById('escalaModal').classList.add('open');
+}
+function markPreset(btn) {
+  document.querySelectorAll('#presets .opt').forEach(b => b.classList.toggle('on', b === btn));
+  const custom = !!btn.dataset.custom;
+  document.getElementById('customSec').style.display = custom ? 'flex' : 'none';
+  if (!custom) { document.getElementById('inT').value = btn.dataset.t; document.getElementById('inF').value = btn.dataset.f; }
+  updatePreview();
+}
+function setOrder(o) {
+  _order = o;
+  document.getElementById('ordF').classList.toggle('on', o === 'folga');
+  document.getElementById('ordT').classList.toggle('on', o === 'trabalho');
+  updatePreview();
+}
+function updatePreview() {
+  const seq = buildCycle({ trabalho: document.getElementById('inT').value, folga: document.getElementById('inF').value, cycleOrder: _order });
+  let w = 0;
+  document.getElementById('preview').innerHTML = seq.map(t => t === 'folga'
+    ? `<span class="pill f">${ic('folga')} F</span>` : `<span class="pill t">${ic('work')} ${++w}</span>`).join('') +
+    `<span class="hint" style="align-self:center;margin-left:4px">${ic('cycle')} repete</span>`;
+}
+function saveEscala() {
+  pushUndo('Configuração da escala');
+  const date = document.getElementById('inDate').value;
+  if (!date) { toast('Informe o primeiro dia do ciclo'); return; }
+  const [sh, sm] = (document.getElementById('inStart').value || '13:00').split(':');
+  const [eh, em] = (document.getElementById('inEnd').value || '22:48').split(':');
+  cfg = {
+    trabalho: Math.max(1, parseInt(document.getElementById('inT').value) || 1),
+    folga:    Math.max(0, parseInt(document.getElementById('inF').value) || 0),
+    cycleOrder: _order, startDate: date,
+    startHH: sh, startMM: sm, endHH: eh, endMM: em
+  };
+  LS.set('escala_config', JSON.stringify(cfg));
+  applyCfg(); cycleAnchor = cycleStart(selected);
+  closeModal('escalaModal'); renderAll(); toast(ic('save') + ' Escala salva');
+}
+
+// ── INICIALIZAÇÃO ──────────────────────────────────
+function init() {
+  loadIconPrefs();
+  hydrateIcons();
+  applyCfg();
+  setMode(LS.get('escala_modo', 'light'));
+  applyTheme(LS.get('escala_tema', 'dragao'));
+  cycleAnchor = cycleStart(selected);
+  renderAll();
+
+  // Toque/clique nos dias (calendário, ciclo e lista de extras)
+  document.getElementById('calBody').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) onTap(b.dataset.k, b); });
+
+  document.querySelectorAll('#presets .opt').forEach(b => b.addEventListener('click', () => markPreset(b)));
+  ['inT', 'inF'].forEach(id => document.getElementById(id).addEventListener('input', updatePreview));
+  updateUndoBtn();
+
+  // Arrastar para o lado no celular troca o mês/ciclo
+  const cb = document.getElementById('calBody'); let sx = 0, sy = 0;
+  cb.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  cb.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) nav(dx < 0 ? 1 : -1);
+  }, { passive: true });
+
+  // Teclado no PC: ← → muda o dia, Esc fecha janelas
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); undo(); return; }
+    if (e.key === 'Escape') { if (legFilter && !document.querySelector('.ov.open,.dmenu.open')) setLegFilter(legFilter); closeDayMenu(); closeModal('clearModal'); closeModal('escalaModal'); closeModal('themeModal'); return; }
+    if (/INPUT|TEXTAREA/.test(document.activeElement.tagName) || document.querySelector('.ov.open')) return;
+    if (e.key === 'ArrowLeft')  selectDay(addDays(selected, -1));
+    if (e.key === 'ArrowRight') selectDay(addDays(selected, 1));
+  });
+
+  setInterval(() => {
+    const k = dateKey(new Date());
+    if (k !== todayKey) { todayKey = k; renderAll(); } else renderStatus();
+  }, 1000);
+}
+window.addEventListener('DOMContentLoaded', init);
+</script>
 </body>
 </html>
