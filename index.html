@@ -676,10 +676,8 @@ b,strong,h1,th{font-weight:500}
         </div>
       </div>
       <div class="ms">
-        <label class="ml">Ícones (pasta icons/)</label>
+        <label class="ml">Cor dos ícones</label>
         <div class="g2">
-          <button class="opt" id="icSvg" onclick="setIconFmt('svg')">SVG<span>icons/svg</span></button>
-          <button class="opt" id="icPng" onclick="setIconFmt('png')">PNG<span>icons/png</span></button>
           <button class="opt" id="icTema" onclick="setIconTint('tema')">Cor do tema<span>pinta o ícone</span></button>
           <button class="opt" id="icOrig" onclick="setIconTint('original')">Cor original<span>como no arquivo</span></button>
         </div>
@@ -765,39 +763,23 @@ const ICONS = {
   star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
   ball:'<circle cx="12" cy="12" r="9"/><path d="M3 12h6M15 12h6"/><circle cx="12" cy="12" r="3"/>'
 };
-// Os ícones vêm da pasta icons/ (troque os .svg por outros com o MESMO nome).
-// Se um arquivo não existir, usa o desenho embutido abaixo (ICONS) como reserva.
-//   icons/svg/<nome>.svg   e   icons/png/<nome>.png   (tipos em .../tipos/<tipo>)
-// Formato escolhido na tela de Tema. Se faltar no formato escolhido, tenta o outro;
-// se faltar nos dois, usa o desenho embutido.
+// Os ícones são arquivos .svg SOLTOS na mesma pasta do index.html
+// (troque por outros com o MESMO nome). Se um arquivo faltar, usa o desenho embutido (ICONS).
+// Ícones dos tipos Pokémon: tipo_<id>.svg (ex.: tipo_fogo.svg)
 const ICON_FILES = {
   home:'hoje', cal:'calendario', cycle:'ciclo', bolt:'extra', swap:'troca', bh:'folga_bh',
   folga:'folga', work:'trabalho', hourglass:'aguardando', check:'encerrado', gear:'configurar',
   palette:'tema', undo:'desfazer', trash:'limpar_tudo', info:'info_dia', x:'fechar', note:'nota', save:'salvar',
   left:'seta_esquerda', right:'seta_direita', sun:'modo_claro', moon:'modo_escuro'
 };
-let ICON_FMT = 'svg', ICON_TINT = 'tema';   // lidos do navegador no início (loadIconPrefs)
-function loadIconPrefs() { ICON_FMT = LS.get('escala_icone_fmt', 'svg'); ICON_TINT = LS.get('escala_icone_cor', 'tema'); }
-// PNG sempre com as cores originais; SVG pinta na cor do tema (a menos que escolha "Cor original")
-const icRaw = fmt => fmt === 'png' || ICON_TINT === 'original';
-const icPath = (file, fmt) => `icons/${fmt}/${file}.${fmt}`;
+let ICON_TINT = 'tema';   // 'tema' pinta o ícone na cor do tema | 'original' mostra como no arquivo
+function loadIconPrefs() { ICON_TINT = LS.get('escala_icone_cor', 'tema'); }
 const icInline = n => `<svg class="svg" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ICONS.ball}</svg>`;
 const ic = (n, fb) => {
   const file = ICON_FILES[n] || n;
-  return `<span class="svg icf ${icRaw(ICON_FMT) ? 'raw' : ''}" data-fb="${fb || n}" data-file="${file}"><img src="${icPath(file, ICON_FMT)}" alt="" draggable="false" onerror="icFallback(this)"></span>`;
+  return `<span class="svg icf ${ICON_TINT === 'original' ? 'raw' : ''}" data-fb="${fb || n}"><img src="${file}.svg" alt="" draggable="false" onerror="icFallback(this)"></span>`;
 };
-function icFallback(img) {
-  const sp = img.parentNode; if (!sp) return;
-  if (!img.dataset.alt) {                       // tenta o outro formato
-    img.dataset.alt = 1;
-    const other = ICON_FMT === 'svg' ? 'png' : 'svg';
-    sp.classList.toggle('raw', icRaw(other));
-    img.src = icPath(sp.dataset.file, other);
-    return;
-  }
-  sp.outerHTML = icInline(sp.dataset.fb);        // desenho embutido
-}
-function setIconFmt(f)  { ICON_FMT = f;  LS.set('escala_icone_fmt', f);  redrawIcons(); }
+function icFallback(img) { const sp = img.parentNode; if (sp) sp.outerHTML = icInline(sp.dataset.fb); }
 function setIconTint(t) { ICON_TINT = t; LS.set('escala_icone_cor', t); redrawIcons(); }
 function redrawIcons() {
   hydrateIcons();
@@ -805,10 +787,8 @@ function redrawIcons() {
   renderAll(); renderThemeList(); updateIconOpts();
 }
 function updateIconOpts() {
-  [['icSvg', ICON_FMT === 'svg'], ['icPng', ICON_FMT === 'png'], ['icTema', !icRaw(ICON_FMT)], ['icOrig', icRaw(ICON_FMT)]]
+  [['icTema', ICON_TINT === 'tema'], ['icOrig', ICON_TINT === 'original']]
     .forEach(([id, on]) => { const b = document.getElementById(id); if (b) b.classList.toggle('on', on); });
-  // em PNG a cor é sempre a original do arquivo
-  ['icTema', 'icOrig'].forEach(id => { const b = document.getElementById(id); if (b) b.disabled = ICON_FMT === 'png'; });
 }
 function hydrateIcons(root = document) { root.querySelectorAll('[data-ic]').forEach(el => el.innerHTML = ic(el.dataset.ic)); }
 
@@ -864,7 +844,7 @@ function renderThemeList() {
   const cur = LS.get('escala_tema', 'dragao');
   document.getElementById('themeList').innerHTML = TEMAS.map(t =>
     `<button class="th ${t.id === cur ? 'on' : ''}" onclick="applyTheme('${t.id}')">
-       <i style="background:${t.c};color:${t.ink}">${ic('tipos/' + t.id, t.ico)}</i>${t.nome}</button>`).join('');
+       <i style="background:${t.c};color:${t.ink}">${ic('tipo_' + t.id, t.ico)}</i>${t.nome}</button>`).join('');
 }
 function openTheme() {
   renderThemeList();

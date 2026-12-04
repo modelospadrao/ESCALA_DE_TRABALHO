@@ -1,0 +1,34 @@
+MINHA ESCALA — ARQUIVOS
+Tudo fica SOLTO na mesma pasta: index.html + os ícones .svg.
+Para trocar um ícone, substitua o .svg por outro com o MESMO nome.
+Com "Cor do tema" (tela de Tema), use ícones de uma cor só com fundo transparente.
+Se um arquivo faltar, o app usa o desenho embutido.
+
+NOME .................. ONDE APARECE
+hoje.svg .............. Botão Hoje da legenda
+calendario.svg ........ (reserva)
+ciclo.svg ............. Preview "repete" na configuração
+extra.svg ............. Opção Extra / legenda / status de extra
+troca.svg ............. Opção Troca / legenda
+folga_bh.svg .......... Opção Folga BH / legenda / status de folga BH
+folga.svg ............. Status FOLGA / legenda / "Folga primeiro"
+trabalho.svg .......... Status TRABALHANDO / "Trabalho primeiro"
+aguardando.svg ........ Status "Dia de trabalho" (antes de entrar)
+encerrado.svg ......... Status "Expediente encerrado"
+info_dia.svg .......... Ícone genérico no dia que tem alguma informação
+configurar.svg ........ Botão Configurar escala
+tema.svg .............. Botão Tema
+desfazer.svg .......... Botão Desfazer
+limpar_tudo.svg ....... Botão Limpar tudo (lixeira)
+fechar.svg ............ Fechar janelas / Limpar nota
+nota.svg .............. Nota do dia / legenda Nota / botão Custom
+salvar.svg ............ Botões Salvar
+seta_esquerda.svg ..... Mês anterior
+seta_direita.svg ...... Próximo mês
+modo_claro.svg ........ Aparência Claro
+modo_escuro.svg ....... Aparência Escuro
+tipo_<tipo>.svg ....... Ícone de cada tipo na tela de Tema:
+                        tipo_fogo, tipo_agua, tipo_planta, tipo_eletrico, tipo_psiquico,
+                        tipo_gelo, tipo_dragao, tipo_fantasma, tipo_fada, tipo_lutador,
+                        tipo_venenoso, tipo_terra, tipo_voador, tipo_inseto, tipo_pedra,
+                        tipo_sombrio, tipo_aco, tipo_normal
